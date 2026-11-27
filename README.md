@@ -65,7 +65,32 @@ npm run dev
 
 In der **Emulator UI** sieht man die angelegten User, die Firestore-Dokumente und die hochgeladenen Bilder und kann sie bearbeiten oder löschen.
 
-Die Testdaten bleiben erhalten: Beim Beenden mit `Ctrl` + `C` werden sie in den Ordner `emulator-data/` exportiert und beim nächsten Start wieder importiert. Der Ordner ist in `.gitignore`, die Daten sind also nur lokal vorhanden. Nach einem frischen Clone startet man mit leeren Emulatoren.
+#### Testdaten
+
+Es gibt zwei Ordner mit Emulator-Daten:
+
+| Ordner           | Inhalt                                                      | Im Repo |
+| ---------------- | ----------------------------------------------------------- | ------- |
+| `emulator-seed/` | Startdaten: Test-User und ein paar Beispielrezepte mit Bild | ja      |
+| `emulator-data/` | Lokale Arbeitsdaten                                         | nein    |
+
+Nach einem frischen Clone startet man **einmal** mit den Startdaten:
+
+```bash
+npm run emulators:seed
+```
+
+Beim Beenden mit `Ctrl` + `C` werden die Daten nach `emulator-data/` exportiert. Ab dann reicht `npm run emulators`: Die Daten werden beim Start aus `emulator-data/` importiert und beim Beenden wieder dorthin exportiert. Wer wieder mit den Startdaten beginnen will, löscht `emulator-data/` und startet nochmals mit `npm run emulators:seed`.
+
+Test-Login: `test@example.com` / `test1234`
+
+Um die Startdaten zu aktualisieren, bei laufenden Emulatoren in einem zweiten Terminal ausführen und anschliessend committen:
+
+```bash
+npm run emulators:save-seed
+```
+
+Dabei darauf achten, dass keine echten E-Mail-Adressen oder persönlichen Daten in den Startdaten landen.
 
 ## Tests
 

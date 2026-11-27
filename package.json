@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "vite",
     "emulators": "firebase emulators:start --import=./emulator-data --export-on-exit",
+    "emulators:seed": "firebase emulators:start --import=./emulator-seed --export-on-exit=./emulator-data",
+    "emulators:save-seed": "firebase emulators:export ./emulator-seed --force",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
