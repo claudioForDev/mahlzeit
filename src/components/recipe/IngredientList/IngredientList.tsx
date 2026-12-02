@@ -29,7 +29,9 @@ export function IngredientList({
           >
             −
           </button>
-          <span className={styles.servings}>{servings} Portionen</span>
+          <span className={styles.servings}>
+            {servings} {servings === 1 ? 'Portion' : 'Portionen'}
+          </span>
           <button
             type="button"
             onClick={() => setServings(servings + 1)}
