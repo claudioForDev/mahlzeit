@@ -5,7 +5,7 @@ import {
   type ChangeEvent,
   type SyntheticEvent,
 } from 'react';
-import { ImagePlus, Plus, X } from 'lucide-react';
+import { ChevronDown, ChevronUp, ImagePlus, Plus, X } from 'lucide-react';
 import {
   UNITS,
   MEAL_TYPE_LABELS,
@@ -80,6 +80,13 @@ function toRecipeInput(form: FormState): RecipeInput {
 
 const removeAt = <T,>(list: T[], index: number) =>
   list.filter((_, i) => i !== index);
+
+// Move an entry to another position (e.g. one up = index - 1)
+const moveItem = <T,>(list: T[], from: number, to: number) => {
+  const copy = [...list];
+  copy.splice(to, 0, ...copy.splice(from, 1));
+  return copy;
+};
 
 interface RecipeFormProps {
   onSubmit: (input: RecipeInput, image?: File) => Promise<void>;
@@ -340,16 +347,46 @@ export function RecipeForm({
                 ))}
               </select>
               {form.ingredients.length > 1 && (
-                <button
-                  type="button"
-                  className={styles.remove}
-                  onClick={() =>
-                    update('ingredients', removeAt(form.ingredients, index))
-                  }
-                  aria-label={`Zutat ${index + 1} entfernen`}
-                >
-                  <X size={18} />
-                </button>
+                <div className={styles.actions}>
+                  <button
+                    type="button"
+                    className={styles.iconButton}
+                    onClick={() =>
+                      update(
+                        'ingredients',
+                        moveItem(form.ingredients, index, index - 1),
+                      )
+                    }
+                    disabled={index === 0}
+                    aria-label={`Zutat ${index + 1} nach oben`}
+                  >
+                    <ChevronUp size={18} />
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.iconButton}
+                    onClick={() =>
+                      update(
+                        'ingredients',
+                        moveItem(form.ingredients, index, index + 1),
+                      )
+                    }
+                    disabled={index === form.ingredients.length - 1}
+                    aria-label={`Zutat ${index + 1} nach unten`}
+                  >
+                    <ChevronDown size={18} />
+                  </button>
+                  <button
+                    type="button"
+                    className={`${styles.iconButton} ${styles.remove}`}
+                    onClick={() =>
+                      update('ingredients', removeAt(form.ingredients, index))
+                    }
+                    aria-label={`Zutat ${index + 1} entfernen`}
+                  >
+                    <X size={18} />
+                  </button>
+                </div>
               )}
             </li>
           ))}

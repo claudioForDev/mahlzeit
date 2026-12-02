@@ -128,3 +128,24 @@
   color: $color-primary;
   font-weight: 600;
 }
+
+// Move up/down and remove, grouped in one grid cell
+.actions {
+  display: flex;
+  align-items: center;
+  gap: $space-xs;
+}
+
+.iconButton {
+  display: inline-flex;
+  align-items: center;
+  border: none;
+  background: none;
+  color: $color-primary;
+
+  &:disabled {
+    color: $color-text-light;
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+}
