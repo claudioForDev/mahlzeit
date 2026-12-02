@@ -159,3 +159,17 @@ export async function countUserRecipes() {
   const snap = await getCountFromServer(q);
   return snap.data().count;
 }
+
+// Recipes of the signed-in user, newest first (page "Meine Rezepte").
+// where + orderBy on different fields needs a composite index, see firestore.indexes.json
+export async function listUserRecipes() {
+  const user = requireUser();
+  const snap = await getDocs(
+    query(
+      recipesCol,
+      where('authorId', '==', user.uid),
+      orderBy('createdAt', 'desc'),
+    ),
+  );
+  return snap.docs.map(toRecipe);
+}

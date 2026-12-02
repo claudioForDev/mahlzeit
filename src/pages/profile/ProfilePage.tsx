@@ -8,7 +8,7 @@ import styles from './ProfilePage.module.scss';
 import { Avatar } from '../../components/ui/Avatar/Avatar';
 import { useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Pencil, LifeBuoy, LogOut } from 'lucide-react';
+import { Pencil, LifeBuoy, LogOut, ChefHat } from 'lucide-react';
 import { useRecipeActions, useRecipeStore } from '../../store/recipeStore';
 
 export function ProfilePage() {
@@ -77,9 +77,11 @@ export function ProfilePage() {
         </div>
 
         <ul className={styles.stats}>
-          <li className={styles.statItem}>
-            <span className={styles.statCount}>{userRecipeCount ?? '–'}</span>
-            Rezepte
+          <li>
+            <Link to="/profil/rezepte" className={styles.statItem}>
+              <span className={styles.statCount}>{userRecipeCount ?? '–'}</span>
+              Rezepte
+            </Link>
           </li>
           <li className={styles.statItem}>
             <span className={styles.statCount}>Anzahl</span>
@@ -88,6 +90,12 @@ export function ProfilePage() {
         </ul>
 
         <ul className={styles.menuList}>
+          <li>
+            <Link to="/profil/rezepte" className={styles.menuItem}>
+              <ChefHat size={20} strokeWidth={1.75} />
+              <span>Meine Rezepte</span>
+            </Link>
+          </li>
           <li>
             <Link to="/profil/bearbeiten" className={styles.menuItem}>
               <Pencil size={20} strokeWidth={1.75} />

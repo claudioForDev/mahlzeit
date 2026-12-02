@@ -10,6 +10,7 @@ import { CreateRecipePage } from './pages/CreateRecipePage/CreateRecipePage';
 import { RecipeDetailPage } from './pages/RecipeDetailPage/RecipeDetailPage';
 import { EditRecipePage } from './pages/EditRecipePage/EditRecipePage';
 import { HelpPage } from './pages/profile/HelpPage';
+import { MyRecipesPage } from './pages/profile/MyRecipesPage';
 import { useAuthStore } from './store/authStore';
 
 function App() {
@@ -40,6 +41,7 @@ function AppRoutes() {
       <Route path="/rezepte/:id" element={<RecipeDetailPage />} />
       <Route path="/rezepte/:id/bearbeiten" element={<EditRecipePage />} />
       <Route path="/profil/hilfe" element={<HelpPage />} />
+      <Route path="/profil/rezepte" element={<MyRecipesPage />} />
     </Routes>
   );
 }

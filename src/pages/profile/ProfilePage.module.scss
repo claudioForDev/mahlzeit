@@ -39,6 +39,12 @@
     font-weight: $font-bold;
     text-transform: uppercase;
     color: $color-text-light;
+    text-decoration: none;
+    transition: $transition-default;
+
+    &:is(a):hover {
+      color: $color-primary;
+    }
   }
 
   .statCount {

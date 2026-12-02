@@ -8,6 +8,7 @@ import { getErrorMessage } from '../domain/errors';
 
 interface RecipeState {
   recipes: Recipe[];
+  userRecipes: Recipe[] | null; // "Meine Rezepte"; null = not loaded yet
   currentRecipe: Recipe | null; // detail view; null = not loaded or not found
   currentAuthor: Profile | null; // author of currentRecipe; null = unknown (e.g. account deleted)
   userRecipeCount: number | null; // profile; null = not loaded yet
@@ -32,6 +33,7 @@ interface RecipeActions {
   ) => Promise<true | undefined>; // true on success, undefined on error
   deleteRecipe: (recipe: Recipe) => Promise<true | undefined>; // true on success
   loadUserRecipeCount: () => Promise<void>;
+  loadUserRecipes: () => Promise<void>;
   clearInfo: () => void;
 }
 
@@ -50,6 +52,7 @@ export const useRecipeStore = create<RecipeState>()((set) => {
 
   return {
     recipes: [],
+    userRecipes: null,
     currentRecipe: null,
     currentAuthor: null,
     userRecipeCount: null,
@@ -92,6 +95,8 @@ export const useRecipeStore = create<RecipeState>()((set) => {
           await recipeService.deleteRecipe(recipe);
           set((s) => ({
             recipes: s.recipes.filter((r) => r.id !== recipe.id),
+            userRecipes:
+              s.userRecipes?.filter((r) => r.id !== recipe.id) ?? null,
             userRecipeCount:
               s.userRecipeCount === null ? null : s.userRecipeCount - 1,
             info: `«${recipe.title}» wurde gelöscht.`,
@@ -102,6 +107,13 @@ export const useRecipeStore = create<RecipeState>()((set) => {
       loadUserRecipeCount: () =>
         run(async () => {
           set({ userRecipeCount: await recipeService.countUserRecipes() });
+        }),
+
+      // The count comes along for free, so the profile is up to date too
+      loadUserRecipes: () =>
+        run(async () => {
+          const userRecipes = await recipeService.listUserRecipes();
+          set({ userRecipes, userRecipeCount: userRecipes.length });
         }),
 
       clearInfo: () => set({ info: null }),

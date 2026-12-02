@@ -63,8 +63,8 @@ export function EditRecipePage() {
     setLastAction('delete');
     const deleted = await deleteRecipe(recipe);
     // replace: the edit page of a deleted recipe shouldn't stay in the history.
-    // The recipes page shows the success message from the store.
-    if (deleted) navigate('/rezepte', { replace: true });
+    // "Meine Rezepte" shows the success message from the store.
+    if (deleted) navigate('/profil/rezepte', { replace: true });
   };
 
   const handleSubmit = async (input: RecipeInput, image?: File) => {

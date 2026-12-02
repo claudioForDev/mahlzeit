@@ -4,9 +4,8 @@ import {
   useRecipeActions,
   useRecipeInfo,
 } from '../../store/recipeStore';
-import { RecipeCard } from '../../components/recipe/RecipeCard/RecipeCard';
 import { FormMessage } from '../../components/ui/FormMessage/FormMessage';
-import styles from './RecipesPage.module.scss';
+import { RecipeList } from '../../components/recipe/RecipeList/RecipeList';
 
 export function RecipesPage() {
   const { loadRecipes } = useRecipeActions();
@@ -33,13 +32,7 @@ export function RecipesPage() {
       ) : recipes.length === 0 && !error ? (
         <p>Noch keine Rezepte vorhanden.</p>
       ) : (
-        <ul className={styles.list}>
-          {recipes.map((recipe) => (
-            <li key={recipe.id}>
-              <RecipeCard recipe={recipe} />
-            </li>
-          ))}
-        </ul>
+        <RecipeList recipes={recipes} />
       )}
     </>
   );
