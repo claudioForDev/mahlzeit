@@ -418,14 +418,38 @@ export function RecipeForm({
                 rows={2}
               />
               {form.steps.length > 1 && (
-                <button
-                  type="button"
-                  className={styles.remove}
-                  onClick={() => update('steps', removeAt(form.steps, index))}
-                  aria-label={`Schritt ${index + 1} entfernen`}
-                >
-                  <X size={18} />
-                </button>
+                <div className={styles.actions}>
+                  <button
+                    type="button"
+                    className={styles.iconButton}
+                    onClick={() =>
+                      update('steps', moveItem(form.steps, index, index - 1))
+                    }
+                    disabled={index === 0}
+                    aria-label={`Schritt ${index + 1} nach oben`}
+                  >
+                    <ChevronUp size={18} />
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.iconButton}
+                    onClick={() =>
+                      update('steps', moveItem(form.steps, index, index + 1))
+                    }
+                    disabled={index === form.steps.length - 1}
+                    aria-label={`Schritt ${index + 1} nach unten`}
+                  >
+                    <ChevronDown size={18} />
+                  </button>
+                  <button
+                    type="button"
+                    className={`${styles.iconButton} ${styles.remove}`}
+                    onClick={() => update('steps', removeAt(form.steps, index))}
+                    aria-label={`Schritt ${index + 1} entfernen`}
+                  >
+                    <X size={18} />
+                  </button>
+                </div>
               )}
             </li>
           ))}
