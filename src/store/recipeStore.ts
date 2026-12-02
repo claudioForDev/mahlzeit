@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { create } from 'zustand';
 import type { Recipe, RecipeInput } from '../domain/recipe';
 import * as recipeService from '../services/recipeService';
@@ -12,6 +13,8 @@ interface RecipeState {
   userRecipeCount: number | null; // profile; null = not loaded yet
   loading: boolean;
   error: string | null;
+  // Success message for the next page (after saving or deleting), see useRecipeInfo
+  info: string | null;
   actions: RecipeActions;
 }
 
@@ -27,7 +30,9 @@ interface RecipeActions {
     input: RecipeInput,
     image?: File,
   ) => Promise<true | undefined>; // true on success, undefined on error
+  deleteRecipe: (recipe: Recipe) => Promise<true | undefined>; // true on success
   loadUserRecipeCount: () => Promise<void>;
+  clearInfo: () => void;
 }
 
 export const useRecipeStore = create<RecipeState>()((set) => {
@@ -50,6 +55,7 @@ export const useRecipeStore = create<RecipeState>()((set) => {
     userRecipeCount: null,
     loading: false,
     error: null,
+    info: null,
     actions: {
       loadRecipes: () =>
         run(async () => {
@@ -75,6 +81,21 @@ export const useRecipeStore = create<RecipeState>()((set) => {
       updateRecipe: (recipe, input, image) =>
         run(async () => {
           await recipeService.updateRecipe(recipe, input, image);
+          set({ info: 'Änderungen wurden gespeichert.' });
+          return true as const;
+        }),
+
+      // Also update what's already loaded, so the list and the profile
+      // don't show the deleted recipe until the next reload
+      deleteRecipe: (recipe) =>
+        run(async () => {
+          await recipeService.deleteRecipe(recipe);
+          set((s) => ({
+            recipes: s.recipes.filter((r) => r.id !== recipe.id),
+            userRecipeCount:
+              s.userRecipeCount === null ? null : s.userRecipeCount - 1,
+            info: `«${recipe.title}» wurde gelöscht.`,
+          }));
           return true as const;
         }),
 
@@ -82,8 +103,23 @@ export const useRecipeStore = create<RecipeState>()((set) => {
         run(async () => {
           set({ userRecipeCount: await recipeService.countUserRecipes() });
         }),
+
+      clearInfo: () => set({ info: null }),
     },
   };
 });
 
 export const useRecipeActions = () => useRecipeStore((s) => s.actions);
+
+// Show the success message once on the page that opens next.
+// Taken over into local state on the first render, then removed from the store,
+// so it doesn't appear again on later visits.
+// (Clearing on unmount instead wouldn't work: StrictMode unmounts once right away in dev.)
+export function useRecipeInfo() {
+  const [info] = useState(() => useRecipeStore.getState().info);
+  const { clearInfo } = useRecipeActions();
+  useEffect(() => {
+    clearInfo();
+  }, [clearInfo]);
+  return info;
+}

@@ -1,7 +1,11 @@
 import { Link, useParams } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { Pencil } from 'lucide-react';
-import { useRecipeStore, useRecipeActions } from '../../store/recipeStore';
+import {
+  useRecipeStore,
+  useRecipeActions,
+  useRecipeInfo,
+} from '../../store/recipeStore';
 import { useAuthStore } from '../../store/authStore';
 import {
   toSrcSet,
@@ -24,6 +28,7 @@ export function RecipeDetailPage() {
   const currentRecipe = useRecipeStore((s) => s.currentRecipe);
   const currentAuthor = useRecipeStore((s) => s.currentAuthor);
   const uid = useAuthStore((s) => s.currentUser?.uid);
+  const info = useRecipeInfo(); // e.g. after saving changes
   const error = useRecipeStore((s) => s.error);
   const [loaded, setLoaded] = useState(false);
 
@@ -63,6 +68,7 @@ export function RecipeDetailPage() {
   return (
     <div className={styles.recipe}>
       <title>{`${recipe.title} | mahlzeit`}</title>
+      {info && <FormMessage type="info">{info}</FormMessage>}
 
       <header className={styles.header}>
         {recipe.images?.length ? (

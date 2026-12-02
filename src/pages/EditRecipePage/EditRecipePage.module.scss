@@ -1,0 +1,15 @@
+@use '../../styles/abstracts' as *;
+
+// Separated from the form so it isn't mistaken for a form action
+.deleteSection {
+  margin-top: $space-l;
+  padding-top: $space-m;
+  border-top: 1px solid $color-border;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: $space-m;
+  margin-top: $space-s;
+}

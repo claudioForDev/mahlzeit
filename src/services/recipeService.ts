@@ -11,6 +11,7 @@ import {
   getCountFromServer,
   serverTimestamp,
   updateDoc,
+  deleteDoc,
   type DocumentSnapshot,
 } from 'firebase/firestore';
 import {
@@ -125,6 +126,16 @@ export async function updateRecipe(
   if (image && recipe.images) {
     await deleteRecipeImages(recipe.images);
   }
+}
+
+// Delete a recipe with all image sizes.
+// Document first: if deleting the images fails, only unused files remain,
+// never a recipe with broken images.
+// Notes and favorites of other users can't be deleted here (security rules),
+// pages showing them must handle recipes that no longer exist.
+export async function deleteRecipe(recipe: Recipe) {
+  await deleteDoc(doc(recipesCol, recipe.id));
+  if (recipe.images) await deleteRecipeImages(recipe.images);
 }
 
 // Newest recipes first
