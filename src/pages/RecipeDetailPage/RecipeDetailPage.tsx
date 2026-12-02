@@ -1,6 +1,8 @@
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { useEffect, useState } from 'react';
+import { Pencil } from 'lucide-react';
 import { useRecipeStore, useRecipeActions } from '../../store/recipeStore';
+import { useAuthStore } from '../../store/authStore';
 import {
   toSrcSet,
   mealTypeLabels,
@@ -21,6 +23,7 @@ export function RecipeDetailPage() {
   const { loadRecipe } = useRecipeActions();
   const currentRecipe = useRecipeStore((s) => s.currentRecipe);
   const currentAuthor = useRecipeStore((s) => s.currentAuthor);
+  const uid = useAuthStore((s) => s.currentUser?.uid);
   const error = useRecipeStore((s) => s.error);
   const [loaded, setLoaded] = useState(false);
 
@@ -32,6 +35,7 @@ export function RecipeDetailPage() {
   // Only show the matching recipe, not a previously loaded one
   const recipe = currentRecipe?.id === id ? currentRecipe : null;
   const author = recipe ? currentAuthor : null;
+  const isAuthor = recipe?.authorId === uid;
 
   if (error) return <FormMessage type="error">{error}</FormMessage>;
 
@@ -148,7 +152,19 @@ export function RecipeDetailPage() {
       </div>
 
       <RecipeNotes key={`notes-${recipe.id}`} recipeId={recipe.id} />
-      <ShareButton title="Teilen" className="btn btn--default" />
+      <div className={styles.actions}>
+        <ShareButton title="Teilen" className="btn btn--default" />
+        {/* Only a hint for the UI; the security rules prevent editing others' recipes */}
+        {isAuthor && (
+          <Link
+            to={`/rezepte/${recipe.id}/bearbeiten`}
+            className="btn btn--default"
+          >
+            <Pencil size={18} aria-hidden="true" />
+            Bearbeiten
+          </Link>
+        )}
+      </div>
     </div>
   );
 }

@@ -10,9 +10,15 @@ import {
   where,
   getCountFromServer,
   serverTimestamp,
+  updateDoc,
   type DocumentSnapshot,
 } from 'firebase/firestore';
-import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
+import {
+  ref,
+  uploadBytes,
+  getDownloadURL,
+  deleteObject,
+} from 'firebase/storage';
 import { db, storage } from '../firebase';
 import { requireUser } from './authService';
 import { readImage, resizeImage } from './imageService';
@@ -21,6 +27,7 @@ import {
   targetWidths,
   toSearchTitle,
   type Recipe,
+  type RecipeImage,
   type RecipeInput,
 } from '../domain/recipe';
 
@@ -32,17 +39,23 @@ const PAGE_SIZE = 20;
 const toRecipe = (snap: DocumentSnapshot) =>
   ({ id: snap.id, ...snap.data() }) as Recipe;
 
-// Upload the image in several widths to recipes/{uid}/{recipeId}/{width}.webp.
+// Upload the image in several widths to recipes/{uid}/{recipeId}/{width}-{version}.webp.
 // imageFolder is needed later to remove all sizes when deleting.
 async function uploadRecipeImages(uid: string, recipeId: string, image: File) {
   const imageFolder = `recipes/${uid}/${recipeId}`;
+  // Version in the file name: a new image never overwrites the old one,
+  // so the old files can be deleted safely after saving (and no browser cache issues)
+  const version = Date.now();
   const bitmap = await readImage(image);
   try {
     const images = await Promise.all(
       targetWidths(bitmap.width).map(async (width) => {
         const blob = await resizeImage(bitmap, width);
         const extension = blob.type === 'image/webp' ? 'webp' : 'jpg';
-        const fileRef = ref(storage, `${imageFolder}/${width}.${extension}`);
+        const fileRef = ref(
+          storage,
+          `${imageFolder}/${width}-${version}.${extension}`,
+        );
         await uploadBytes(fileRef, blob, { contentType: blob.type });
         return { width, url: await getDownloadURL(fileRef) };
       }),
@@ -51,6 +64,14 @@ async function uploadRecipeImages(uid: string, recipeId: string, image: File) {
   } finally {
     bitmap.close(); // free the memory of the decoded image
   }
+}
+
+// Delete all sizes of an image. ref() also accepts download URLs.
+// Errors are ignored: a leftover file must not make saving fail.
+async function deleteRecipeImages(images: RecipeImage[]) {
+  await Promise.allSettled(
+    images.map((image) => deleteObject(ref(storage, image.url))),
+  );
 }
 
 // Creates a recipe and returns the new ID.
@@ -73,6 +94,37 @@ export async function createRecipe(input: RecipeInput, image?: File) {
     createdAt: serverTimestamp(),
   });
   return recipeRef.id;
+}
+
+// Save changes to an existing recipe.
+// The whole recipe is passed in because the old images are needed for deleting.
+// Without a new image the existing one is kept.
+export async function updateRecipe(
+  recipe: Recipe,
+  input: RecipeInput,
+  image?: File,
+) {
+  const user = requireUser();
+  const title = input.title.trim();
+
+  // New image: upload first, the old files are deleted only after saving
+  const imageFields = image
+    ? await uploadRecipeImages(user.uid, recipe.id, image)
+    : {};
+
+  // updateDoc only changes the given fields; authorId and createdAt stay.
+  // Maps like diets are replaced as a whole, so deselected entries disappear.
+  await updateDoc(doc(recipesCol, recipe.id), {
+    ...input,
+    ...imageFields,
+    title,
+    searchTitle: toSearchTitle(title),
+    within: computeWithin(input.prepMinutes + input.cookMinutes),
+  });
+
+  if (image && recipe.images) {
+    await deleteRecipeImages(recipe.images);
+  }
 }
 
 // Newest recipes first

@@ -22,6 +22,11 @@ interface RecipeActions {
     input: RecipeInput,
     image?: File,
   ) => Promise<string | undefined>; // new ID, undefined on error
+  updateRecipe: (
+    recipe: Recipe,
+    input: RecipeInput,
+    image?: File,
+  ) => Promise<true | undefined>; // true on success, undefined on error
   loadUserRecipeCount: () => Promise<void>;
 }
 
@@ -65,6 +70,13 @@ export const useRecipeStore = create<RecipeState>()((set) => {
 
       createRecipe: (input, image) =>
         run(() => recipeService.createRecipe(input, image)),
+
+      // The detail page reloads the recipe when opened, so currentRecipe isn't updated here
+      updateRecipe: (recipe, input, image) =>
+        run(async () => {
+          await recipeService.updateRecipe(recipe, input, image);
+          return true as const;
+        }),
 
       loadUserRecipeCount: () =>
         run(async () => {

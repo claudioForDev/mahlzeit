@@ -26,10 +26,13 @@
   border-radius: $border-radius-small;
 }
 
-.imageActions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: $space-m;
+// "Bild ändern" is a label (opens the file picker): nested in .recipeForm
+// to beat the global `.form label` styles (uppercase, block, margin)
+.recipeForm .changeImage {
+  justify-self: start; // .field is a grid: only as wide as the text, not the full row
+  margin: 0;
+  text-transform: none;
+  cursor: pointer; // a label shows the text cursor by default
 }
 
 // Nested in .recipeForm to beat the global `.form label` styles (display, font, margin)

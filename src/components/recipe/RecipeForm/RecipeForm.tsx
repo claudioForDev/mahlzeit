@@ -78,6 +78,33 @@ function toRecipeInput(form: FormState): RecipeInput {
   };
 }
 
+// Opposite of toRecipeInput: fill the form with an existing recipe.
+// Fields are listed explicitly: a full Recipe also contains id, authorId, images …,
+// which must not end up in the form (toRecipeInput spreads the whole form).
+function toFormState(recipe: RecipeInput): FormState {
+  // 0 = no value, shown as an empty field like in a new recipe
+  const toField = (n: number) => (n ? String(n) : '');
+  return {
+    title: recipe.title,
+    description: recipe.description,
+    prepMinutes: toField(recipe.prepMinutes),
+    cookMinutes: toField(recipe.cookMinutes),
+    baseServings: String(recipe.baseServings),
+    mealTypes: recipe.mealTypes,
+    seasons: recipe.seasons,
+    diets: recipe.diets,
+    ingredients: recipe.ingredients.length
+      ? recipe.ingredients.map((i) => ({
+          name: i.name,
+          // amount 0 = ingredient without quantity, see toRecipeInput
+          amount: i.amount ? String(i.amount) : '',
+          unit: i.amount ? i.unit : NO_AMOUNT,
+        }))
+      : [EMPTY_INGREDIENT],
+    steps: recipe.steps.length ? recipe.steps : [''],
+  };
+}
+
 const removeAt = <T,>(list: T[], index: number) =>
   list.filter((_, i) => i !== index);
 
@@ -89,6 +116,9 @@ const moveItem = <T,>(list: T[], from: number, to: number) => {
 };
 
 interface RecipeFormProps {
+  initialValues?: RecipeInput; // edit: existing recipe; create: empty form
+  existingImageUrl?: string; // edit: current image, shown until removed or replaced
+  // image: new image; when editing undefined = keep the existing one (an image is required)
   onSubmit: (input: RecipeInput, image?: File) => Promise<void>;
   submitLabel: string;
   submitting: boolean;
@@ -96,12 +126,18 @@ interface RecipeFormProps {
 }
 
 export function RecipeForm({
+  initialValues,
+  existingImageUrl,
   onSubmit,
   submitLabel,
   submitting,
   error,
 }: RecipeFormProps) {
-  const [form, setForm] = useState<FormState>(EMPTY_FORM);
+  // Function form: only computed on the first render.
+  // Later changes to initialValues are ignored, so render the form only once the recipe is loaded.
+  const [form, setForm] = useState<FormState>(() =>
+    initialValues ? toFormState(initialValues) : EMPTY_FORM,
+  );
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
   // File kept separately because it isn't part of RecipeInput (resized and uploaded in the service)
   const [image, setImage] = useState<File | null>(null);
@@ -118,9 +154,13 @@ export function RecipeForm({
     [previewUrl],
   );
 
+  // New image first, otherwise the existing one (edit).
+  // The image is required, so it can only be replaced, not removed.
+  const displayUrl = previewUrl ?? existingImageUrl;
+
   const handleImageChange = (e: ChangeEvent<HTMLInputElement>) => {
-    setImage(e.target.files?.[0] ?? null);
-    e.target.value = ''; // so the same file can be picked again after removing it
+    const file = e.target.files?.[0];
+    if (file) setImage(file); // no file = picker cancelled, keep the current image
   };
 
   const update = <K extends keyof FormState>(key: K, value: FormState[K]) =>
@@ -166,6 +206,8 @@ export function RecipeForm({
     e.preventDefault();
     const input = toRecipeInput(form);
     const errors = validateRecipeInput(input);
+    // Image is required: a new one, or the existing one when editing
+    if (!image && !existingImageUrl) errors.push('Bitte füge ein Bild hinzu.');
     setValidationErrors(errors);
     if (errors.length === 0) await onSubmit(input, image ?? undefined);
   };
@@ -198,28 +240,19 @@ export function RecipeForm({
       </label>
 
       <div className={styles.field}>
-        <span className={styles.label}>Bild</span>
-        {previewUrl ? (
+        <span className={styles.label}>Bild *</span>
+        {displayUrl ? (
           <>
-            <img src={previewUrl} alt="Vorschau" className={styles.preview} />
-            <div className={styles.imageActions}>
-              <label className="btn btn--link">
-                Bild ändern
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={handleImageChange}
-                  className="visually-hidden"
-                />
-              </label>
-              <button
-                type="button"
-                className="btn btn--link"
-                onClick={() => setImage(null)}
-              >
-                Bild entfernen
-              </button>
-            </div>
+            <img src={displayUrl} alt="Vorschau" className={styles.preview} />
+            <label className={`btn btn--link ${styles.changeImage}`}>
+              Bild ändern
+              <input
+                type="file"
+                accept="image/*"
+                onChange={handleImageChange}
+                className="visually-hidden"
+              />
+            </label>
           </>
         ) : (
           // The whole box is the label, so clicking anywhere opens the file picker
