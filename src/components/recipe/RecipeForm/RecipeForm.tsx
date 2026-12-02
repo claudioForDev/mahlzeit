@@ -26,8 +26,11 @@ import styles from './RecipeForm.module.scss';
 interface IngredientRow {
   name: string;
   amount: string;
-  unit: Unit;
+  unit: Unit | typeof NO_AMOUNT;
 }
+
+// Unit choice for ingredients without a quantity, e.g. salt or pepper
+const NO_AMOUNT = 'none';
 
 type FormState = Omit<
   RecipeInput,
@@ -67,8 +70,9 @@ function toRecipeInput(form: FormState): RecipeInput {
       .filter((i) => i.name.trim())
       .map((i) => ({
         name: i.name.trim(),
-        amount: Number(i.amount),
-        unit: i.unit,
+        // amount 0 = no quantity; the unit is not shown then
+        amount: i.unit === NO_AMOUNT ? 0 : Number(i.amount),
+        unit: i.unit === NO_AMOUNT ? UNITS[0] : i.unit,
       })),
     steps: form.steps.map((s) => s.trim()).filter(Boolean),
   };
@@ -309,6 +313,7 @@ export function RecipeForm({
                 step="any"
                 inputMode="decimal"
                 value={row.amount}
+                disabled={row.unit === NO_AMOUNT}
                 onChange={(e) =>
                   updateIngredient(index, { amount: e.target.value })
                 }
@@ -318,10 +323,16 @@ export function RecipeForm({
               <select
                 value={row.unit}
                 onChange={(e) =>
-                  updateIngredient(index, { unit: e.target.value as Unit })
+                  updateIngredient(
+                    index,
+                    e.target.value === NO_AMOUNT
+                      ? { unit: NO_AMOUNT, amount: '' }
+                      : { unit: e.target.value as Unit },
+                  )
                 }
                 aria-label={`Einheit Zutat ${index + 1}`}
               >
+                <option value={NO_AMOUNT}>ohne Menge</option>
                 {UNITS.map((unit) => (
                   <option key={unit} value={unit}>
                     {unit}
