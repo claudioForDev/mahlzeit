@@ -34,7 +34,6 @@ export function AuthForm() {
 
   return (
     <>
-      <title>Profil | mahlzeit</title>
       <form onSubmit={handleSubmit} className="form form--auth">
         <div className={styles.navigation}>
           <button
