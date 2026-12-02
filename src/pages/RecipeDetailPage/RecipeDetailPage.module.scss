@@ -63,13 +63,44 @@
     }
   }
 
+  // Mobile: categories and author on top, times below (all in one row is too wide).
+  // From tablet: one row, categories left, times in the middle, author right.
   .additionalInfos {
     @include section-divider;
-    display: flex;
-    justify-content: space-between;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      'categories author'
+      'times times';
+    align-items: start; // all columns start at the top, like the time labels
     gap: $space-m;
 
+    @include breakpoint(tablet) {
+      grid-template-columns: 1fr auto 1fr;
+      grid-template-areas: 'categories times author';
+    }
+
+    .categories {
+      grid-area: categories;
+
+      span {
+        display: block;
+        font-weight: $font-bold;
+      }
+
+      .mealType {
+        text-transform: uppercase;
+        color: $color-primary;
+      }
+
+      .seasons {
+        font-size: $font-xs;
+      }
+    }
+
     .times {
+      grid-area: times;
+      justify-self: center;
       display: flex;
 
       .item {
@@ -105,19 +136,17 @@
       }
     }
 
-    .categories {
-      span {
-        display: block;
-        text-align: center;
-        font-weight: $font-bold;
-      }
-      .mealType {
-        text-transform: uppercase;
-        color: $color-primary;
-      }
+    .author {
+      grid-area: author;
+      justify-self: end;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: $space-xs;
 
-      .seasons {
+      .authorName {
         font-size: $font-xs;
+        font-weight: $font-bold;
       }
     }
   }

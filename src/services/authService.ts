@@ -21,6 +21,7 @@ import {
   deleteObject,
 } from 'firebase/storage';
 import { auth, storage } from '../firebase';
+import { saveProfile, deleteProfile } from './profileService';
 
 // Returns the signed-in user or throws an error
 export function requireUser() {
@@ -28,6 +29,15 @@ export function requireUser() {
   if (!user) throw new Error('Nicht angemeldet');
   return user;
 }
+
+// Mirror name and picture to the public profile (users/{uid}).
+// updateProfile has already updated the user object at this point.
+// || null: deleteAvatar sets photoURL to '' in Auth
+const syncProfile = (user: User) =>
+  saveProfile(user.uid, {
+    displayName: user.displayName ?? '',
+    photoURL: user.photoURL || null,
+  });
 
 // Firebase requires a fresh sign-in for sensitive actions (change password, delete account)
 async function reauthenticate(user: User, password: string) {
@@ -67,7 +77,7 @@ export const resetPassword = (email: string) =>
 // Register from an existing anonymous account:
 // the UID stays the same, existing data (e.g. favorites) is kept.
 // If nobody was signed in anonymously, it simply creates a new account.
-// The name is set right away (Firebase Auth, no separate Firestore document needed).
+// The name is set right away in Firebase Auth and mirrored to the public profile.
 export async function register(email: string, password: string, name: string) {
   const current = auth.currentUser;
   const credential = EmailAuthProvider.credential(email, password);
@@ -76,13 +86,16 @@ export async function register(email: string, password: string, name: string) {
     : await createUserWithEmailAndPassword(auth, email, password);
   await updateProfile(result.user, { displayName: name });
   await result.user.getIdToken(true); // refresh the token, otherwise sign_in_provider is still 'anonymous'
+  await syncProfile(result.user); // only after the token refresh, the rules require a registered user
   await sendEmailVerification(result.user);
   return result;
 }
 
 // Change the name later (edit profile)
 export async function updateName(name: string) {
-  await updateProfile(requireUser(), { displayName: name });
+  const user = requireUser();
+  await updateProfile(user, { displayName: name });
+  await syncProfile(user);
 }
 
 // Change password: Firebase requires a fresh sign-in (re-authentication)
@@ -102,6 +115,7 @@ export async function uploadAvatar(file: File) {
   await uploadBytes(fileRef, file);
   const photoURL = await getDownloadURL(fileRef);
   await updateProfile(user, { photoURL });
+  await syncProfile(user);
   return photoURL;
 }
 
@@ -110,10 +124,12 @@ export async function deleteAvatar() {
   const user = requireUser();
   await deleteObject(avatarRef(user.uid));
   await updateProfile(user, { photoURL: '' }); // '' instead of null – otherwise the emulator rejects the JSON
+  await syncProfile(user);
 }
 
 // Delete the account permanently. This user's recipes stay in Firestore
 // (authorId then points to a UID that no longer exists, see datenmodell.md).
+// The public profile is removed, so the recipes no longer show a name.
 export async function deleteAccount(currentPassword: string) {
   const user = requireUser();
   await reauthenticate(user, currentPassword);
@@ -124,6 +140,7 @@ export async function deleteAccount(currentPassword: string) {
       // no avatar or already gone
     }
   }
+  await deleteProfile(user.uid); // before deleteUser, afterwards the rules no longer allow it
   await deleteUser(user);
 }
 

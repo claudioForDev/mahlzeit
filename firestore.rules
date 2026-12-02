@@ -8,7 +8,9 @@ service cloud.firestore {
     }
     function isRegistered() { return signedIn() && !isAnonymous(); }
 
-    // No separate profile document under users/{uid} needed: name and email live in Firebase Auth.
+    // Public profile (name, picture) to show the author of a recipe,
+    // readable by all signed-in users including anonymous ones.
+    // The email stays private in Firebase Auth.
 
     match /users/{uid}/favorites/{recipeId} {
       allow read, write: if signedIn() && request.auth.uid == uid;
@@ -16,6 +18,11 @@ service cloud.firestore {
 
     match /users/{uid}/notes/{recipeId} {
       allow read, write: if signedIn() && request.auth.uid == uid;
+    }
+
+    match /users/{uid} {
+      allow read: if signedIn();
+      allow write: if isRegistered() && request.auth.uid == uid;
     }
 
     match /recipes/{recipeId} {

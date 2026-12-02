@@ -8,6 +8,11 @@
   height: 80px;
   object-fit: cover;
 
+  &.small {
+    width: 60px;
+    height: 60px;
+  }
+
   &.empty {
     display: flex;
     align-items: center;

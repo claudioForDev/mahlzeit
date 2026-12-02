@@ -1,11 +1,14 @@
 import { create } from 'zustand';
 import type { Recipe, RecipeInput } from '../domain/recipe';
 import * as recipeService from '../services/recipeService';
+import * as profileService from '../services/profileService';
+import type { Profile } from '../services/profileService';
 import { getErrorMessage } from '../domain/errors';
 
 interface RecipeState {
   recipes: Recipe[];
   currentRecipe: Recipe | null; // detail view; null = not loaded or not found
+  currentAuthor: Profile | null; // author of currentRecipe; null = unknown (e.g. account deleted)
   userRecipeCount: number | null; // profile; null = not loaded yet
   loading: boolean;
   error: string | null;
@@ -38,6 +41,7 @@ export const useRecipeStore = create<RecipeState>()((set) => {
   return {
     recipes: [],
     currentRecipe: null,
+    currentAuthor: null,
     userRecipeCount: null,
     loading: false,
     error: null,
@@ -49,8 +53,14 @@ export const useRecipeStore = create<RecipeState>()((set) => {
 
       loadRecipe: (id) =>
         run(async () => {
-          set({ currentRecipe: null });
-          set({ currentRecipe: await recipeService.getRecipe(id) });
+          set({ currentRecipe: null, currentAuthor: null });
+          const recipe = await recipeService.getRecipe(id);
+          // A missing author must not break the recipe page, so errors only hide the author
+          const author = recipe
+            ? await profileService.getProfile(recipe.authorId).catch(() => null)
+            : null;
+          // Set both together so recipe and author always match
+          set({ currentRecipe: recipe, currentAuthor: author });
         }),
 
       createRecipe: (input, image) =>

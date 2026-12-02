@@ -14,11 +14,13 @@ import styles from './RecipeDetailPage.module.scss';
 import { ShareButton } from '../../components/recipe/ShareButton/ShareButton';
 import { FormMessage } from '../../components/ui/FormMessage/FormMessage';
 import { BackLink } from '../../components/ui/BackLink/BackLink';
+import { Avatar } from '../../components/ui/Avatar/Avatar';
 
 export function RecipeDetailPage() {
   const { id } = useParams<{ id: string }>();
   const { loadRecipe } = useRecipeActions();
   const currentRecipe = useRecipeStore((s) => s.currentRecipe);
+  const currentAuthor = useRecipeStore((s) => s.currentAuthor);
   const error = useRecipeStore((s) => s.error);
   const [loaded, setLoaded] = useState(false);
 
@@ -29,6 +31,7 @@ export function RecipeDetailPage() {
 
   // Only show the matching recipe, not a previously loaded one
   const recipe = currentRecipe?.id === id ? currentRecipe : null;
+  const author = recipe ? currentAuthor : null;
 
   if (error) return <FormMessage type="error">{error}</FormMessage>;
 
@@ -77,6 +80,7 @@ export function RecipeDetailPage() {
           Favorit
         </button>
 
+        {/* Bar over the bottom of the image: title on the left, categories on the right */}
         <div className={styles.titleArea}>
           {diets.length > 0 && (
             <ul className={styles.tagList}>
@@ -91,16 +95,6 @@ export function RecipeDetailPage() {
       </header>
 
       <div className={styles.additionalInfos}>
-        <div className={styles.times}>
-          {times.map((time) => (
-            <div key={time.name} className={styles.item}>
-              <span className={styles.itemName}>{time.name}</span>
-              <span className={styles.itemTime}>{time.minutes}</span>
-              <span className={styles.itemMinutes}>Min.</span>
-            </div>
-          ))}
-        </div>
-
         <div className={styles.categories}>
           <span className={styles.mealType}>
             {mealTypeLabels(recipe.mealTypes).join(', ')}
@@ -112,6 +106,25 @@ export function RecipeDetailPage() {
             </span>
           )}
         </div>
+
+        <div className={styles.times}>
+          {times.map((time) => (
+            <div key={time.name} className={styles.item}>
+              <span className={styles.itemName}>{time.name}</span>
+              <span className={styles.itemTime}>{time.minutes}</span>
+              <span className={styles.itemMinutes}>Min.</span>
+            </div>
+          ))}
+        </div>
+        {author && (
+          <div className={styles.author}>
+            <Avatar photoURL={author.photoURL} alt="" size="small" />
+            <span className={styles.authorName}>
+              <span className="visually-hidden">Rezept von </span>
+              {author.displayName}
+            </span>
+          </div>
+        )}
       </div>
 
       {recipe.description && (
