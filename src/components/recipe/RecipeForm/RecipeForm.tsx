@@ -13,6 +13,7 @@ import {
   DIET_LABELS,
   validateRecipeInput,
   type RecipeInput,
+  type MealType,
   type Season,
   type Diet,
   type Unit,
@@ -46,7 +47,7 @@ const EMPTY_FORM: FormState = {
   prepMinutes: '',
   cookMinutes: '',
   baseServings: '4',
-  mealType: 'hauptgericht',
+  mealTypes: ['hauptgericht'],
   seasons: [],
   diets: {},
   ingredients: [EMPTY_INGREDIENT],
@@ -126,6 +127,14 @@ export function RecipeForm({
     update(
       'steps',
       form.steps.map((step, i) => (i === index ? value : step)),
+    );
+
+  const toggleMealType = (mealType: MealType) =>
+    update(
+      'mealTypes',
+      form.mealTypes.includes(mealType)
+        ? form.mealTypes.filter((m) => m !== mealType)
+        : [...form.mealTypes, mealType],
     );
 
   const toggleSeason = (season: Season) =>
@@ -254,11 +263,11 @@ export function RecipeForm({
 
       <ChipGroup
         legend="Speiseart"
-        name="mealType"
-        type="radio"
+        name="mealTypes"
+        type="checkbox"
         options={MEAL_TYPE_LABELS}
-        isSelected={(value) => form.mealType === value}
-        onToggle={(value) => update('mealType', value)}
+        isSelected={(value) => form.mealTypes.includes(value)}
+        onToggle={toggleMealType}
       />
 
       <ChipGroup

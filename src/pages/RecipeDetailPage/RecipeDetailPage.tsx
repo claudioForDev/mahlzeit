@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { useRecipeStore, useRecipeActions } from '../../store/recipeStore';
 import {
   toSrcSet,
-  MEAL_TYPE_LABELS,
+  mealTypeLabels,
   SEASON_LABELS,
   DIET_LABELS,
   type Diet,
@@ -103,7 +103,7 @@ export function RecipeDetailPage() {
 
         <div className={styles.categories}>
           <span className={styles.mealType}>
-            {MEAL_TYPE_LABELS[recipe.mealType]}
+            {mealTypeLabels(recipe.mealTypes).join(', ')}
           </span>
 
           {recipe.seasons.length > 0 && (

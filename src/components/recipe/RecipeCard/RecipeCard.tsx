@@ -1,10 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Clock } from 'lucide-react';
-import {
-  toSrcSet,
-  MEAL_TYPE_LABELS,
-  type Recipe,
-} from '../../../domain/recipe';
+import { toSrcSet, mealTypeLabels, type Recipe } from '../../../domain/recipe';
 import styles from './RecipeCard.module.scss';
 
 interface RecipeCardProps {
@@ -31,7 +27,9 @@ export function RecipeCard({ recipe }: RecipeCardProps) {
       )}
 
       <div className={styles.body}>
-        <p className={styles.mealType}>{MEAL_TYPE_LABELS[recipe.mealType]}</p>
+        <p className={styles.mealType}>
+          {mealTypeLabels(recipe.mealTypes).join(', ')}
+        </p>
         <h2 className={styles.title}>
           {/* The stretched link makes the whole card clickable */}
           <Link to={`/rezepte/${recipe.id}`} className={styles.link}>

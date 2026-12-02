@@ -14,7 +14,7 @@ const validInput: RecipeInput = {
   description: '',
   prepMinutes: 10,
   cookMinutes: 20,
-  mealType: 'hauptgericht',
+  mealTypes: ['vorspeise', 'hauptgericht'],
   seasons: ['herbst', 'winter'],
   diets: { vegetarisch: true },
   ingredients: [{ name: 'Hörnli', amount: 300, unit: 'g' }],
@@ -55,11 +55,13 @@ describe('validateRecipeInput', () => {
     const errors = validateRecipeInput({
       ...validInput,
       title: '   ',
+      mealTypes: [],
       ingredients: [{ name: '', amount: 0, unit: 'g' }],
       steps: [''],
     });
     expect(errors).toEqual([
       'Titel fehlt.',
+      'Mindestens eine Speiseart angeben.',
       'Mindestens eine Zutat angeben.',
       'Mindestens einen Zubereitungsschritt angeben.',
     ]);

@@ -22,6 +22,12 @@ export const MEAL_TYPE_LABELS: Record<MealType, string> = {
   getraenke: 'Getränk',
 };
 
+// Labels of the selected meal types, always in the order of MEAL_TYPE_LABELS
+export const mealTypeLabels = (mealTypes: MealType[]) =>
+  (Object.keys(MEAL_TYPE_LABELS) as MealType[])
+    .filter((type) => mealTypes.includes(type))
+    .map((type) => MEAL_TYPE_LABELS[type]);
+
 export const SEASON_LABELS: Record<Season, string> = {
   fruehling: 'Frühling',
   sommer: 'Sommer',
@@ -71,7 +77,7 @@ export interface Recipe {
   description: string;
   prepMinutes: number;
   cookMinutes: number;
-  mealType: MealType;
+  mealTypes: MealType[]; // a recipe can fit several, e.g. a salad as starter and main course
   seasons: Season[];
   diets: Partial<Record<Diet, true>>;
   within: Partial<Record<Within, true>>;
@@ -142,6 +148,8 @@ export function computeWithin(
 export function validateRecipeInput(input: RecipeInput): string[] {
   const errors: string[] = [];
   if (!input.title.trim()) errors.push('Titel fehlt.');
+  if (input.mealTypes.length === 0)
+    errors.push('Mindestens eine Speiseart angeben.');
   if (input.prepMinutes < 0 || input.cookMinutes < 0)
     errors.push('Zeiten dürfen nicht negativ sein.');
   if (input.baseServings < 1) errors.push('Mindestens eine Portion angeben.');
