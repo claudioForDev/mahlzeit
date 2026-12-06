@@ -98,6 +98,7 @@ export interface Recipe {
   diets: Partial<Record<Diet, true>>;
   within: Partial<Record<Within, true>>;
   searchTitle: string;
+  equipment?: string[]; // required equipment; missing in older recipes
   ingredients: Ingredient[];
   steps: Step[];
   baseServings: number;

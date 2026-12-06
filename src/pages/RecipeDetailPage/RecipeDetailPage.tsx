@@ -16,6 +16,7 @@ import {
   DIET_LABELS,
   type Diet,
 } from '../../domain/recipe';
+import { EquipmentList } from '../../components/recipe/EquipmentList/EquipmentList';
 import { IngredientList } from '../../components/recipe/IngredientList/IngredientList';
 import { RecipeNotes } from '../../components/recipe/RecipeNotes/RecipeNotes';
 import styles from './RecipeDetailPage.module.scss';
@@ -145,6 +146,10 @@ export function RecipeDetailPage() {
       )}
 
       {/* key: reset the components' state when switching to another recipe */}
+      {recipe.equipment && recipe.equipment.length > 0 && (
+        <EquipmentList equipment={recipe.equipment} />
+      )}
+
       <IngredientList
         key={`ingredients-${recipe.id}`}
         ingredients={recipe.ingredients}

@@ -48,11 +48,17 @@ const NO_AMOUNT = 'none';
 
 type FormState = Omit<
   RecipeInput,
-  'prepMinutes' | 'cookMinutes' | 'baseServings' | 'ingredients' | 'steps'
+  | 'prepMinutes'
+  | 'cookMinutes'
+  | 'baseServings'
+  | 'ingredients'
+  | 'steps'
+  | 'equipment'
 > & {
   prepMinutes: string;
   cookMinutes: string;
   baseServings: string;
+  equipment: string[];
   ingredientGroups: IngredientGroupRow[]; // flattened to RecipeInput.ingredients on submit
   stepGroups: StepGroupRow[]; // flattened to RecipeInput.steps on submit
 };
@@ -70,6 +76,7 @@ const EMPTY_FORM: FormState = {
   mealTypes: ['hauptgericht'],
   seasons: [],
   diets: {},
+  equipment: [],
   ingredientGroups: [EMPTY_GROUP],
   stepGroups: [EMPTY_STEP_GROUP],
 };
@@ -84,6 +91,7 @@ function toRecipeInput(form: FormState): RecipeInput {
     prepMinutes: Number(form.prepMinutes),
     cookMinutes: Number(form.cookMinutes),
     baseServings: Number(form.baseServings),
+    equipment: form.equipment.map((e) => e.trim()).filter(Boolean),
     ingredients: ingredientGroups.flatMap((group) => {
       const title = group.title.trim();
       return group.rows
@@ -125,6 +133,7 @@ function toFormState(recipe: RecipeInput): FormState {
     mealTypes: recipe.mealTypes,
     seasons: recipe.seasons,
     diets: recipe.diets,
+    equipment: recipe.equipment ?? [],
     ingredientGroups: recipe.ingredients.length
       ? groupIngredients(recipe.ingredients).map((group) => ({
           title: group.title,
@@ -391,6 +400,81 @@ export function RecipeForm({
         isSelected={(value) => form.diets[value] === true}
         onToggle={toggleDiet}
       />
+
+      <fieldset>
+        <legend className={styles.label}>Benötigtes Zubehör</legend>
+        <ul className={styles.rows}>
+          {form.equipment.map((item, index) => (
+            <li key={index} className={styles.equipmentItem}>
+              <input
+                type="text"
+                value={item}
+                onChange={(e) =>
+                  update(
+                    'equipment',
+                    form.equipment.map((x, i) =>
+                      i === index ? e.target.value : x,
+                    ),
+                  )
+                }
+                placeholder="Zubehör, z. B. Mixer"
+                aria-label={`Zubehör ${index + 1}`}
+              />
+              <div className={styles.actions}>
+                {form.equipment.length > 1 && (
+                  <>
+                    <button
+                      type="button"
+                      className={styles.iconButton}
+                      onClick={() =>
+                        update(
+                          'equipment',
+                          moveItem(form.equipment, index, index - 1),
+                        )
+                      }
+                      disabled={index === 0}
+                      aria-label={`Zubehör ${index + 1} nach oben`}
+                    >
+                      <ChevronUp size={18} />
+                    </button>
+                    <button
+                      type="button"
+                      className={styles.iconButton}
+                      onClick={() =>
+                        update(
+                          'equipment',
+                          moveItem(form.equipment, index, index + 1),
+                        )
+                      }
+                      disabled={index === form.equipment.length - 1}
+                      aria-label={`Zubehör ${index + 1} nach unten`}
+                    >
+                      <ChevronDown size={18} />
+                    </button>
+                  </>
+                )}
+                <button
+                  type="button"
+                  className={`${styles.iconButton} ${styles.remove}`}
+                  onClick={() =>
+                    update('equipment', removeAt(form.equipment, index))
+                  }
+                  aria-label={`Zubehör ${index + 1} entfernen`}
+                >
+                  <X size={18} />
+                </button>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <button
+          type="button"
+          className={styles.add}
+          onClick={() => update('equipment', [...form.equipment, ''])}
+        >
+          <Plus size={18} /> Zubehör hinzufügen
+        </button>
+      </fieldset>
 
       <fieldset>
         <legend className={styles.label}>Zutaten</legend>
