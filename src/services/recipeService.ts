@@ -30,6 +30,7 @@ import {
   type Recipe,
   type RecipeImage,
   type RecipeInput,
+  type Season,
 } from '../domain/recipe';
 
 const recipesCol = collection(db, 'recipes');
@@ -139,9 +140,27 @@ export async function deleteRecipe(recipe: Recipe) {
 }
 
 // Newest recipes first
-export async function listRecipes() {
+export async function listRecipes(max = PAGE_SIZE) {
   const snap = await getDocs(
-    query(recipesCol, orderBy('createdAt', 'desc'), limit(PAGE_SIZE)),
+    query(recipesCol, orderBy('createdAt', 'desc'), limit(max)),
+  );
+  return snap.docs.map(toRecipe);
+}
+
+// All recipes that fit the given season (the homepage picks a few of them).
+// Filtering happens in Firestore; loading every match is fine for a few hundred recipes.
+// With many more, a selection precomputed daily by a Cloud Function would scale better.
+export async function listRecipesBySeason(season: Season) {
+  const snap = await getDocs(
+    query(recipesCol, where('seasons', 'array-contains', season)),
+  );
+  return snap.docs.map(toRecipe);
+}
+
+// All recipes ready in 30 minutes or less, via the within flags (same note as above)
+export async function listQuickRecipes() {
+  const snap = await getDocs(
+    query(recipesCol, where('within.max30', '==', true)),
   );
   return snap.docs.map(toRecipe);
 }

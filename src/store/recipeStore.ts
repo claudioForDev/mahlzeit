@@ -1,13 +1,24 @@
 import { useEffect, useState } from 'react';
 import { create } from 'zustand';
-import type { Recipe, RecipeInput } from '../domain/recipe';
+import { getSeason, type Recipe, type RecipeInput } from '../domain/recipe';
+import { pickRandomAvoiding, seededRandom, toDayKey } from '../domain/home';
 import * as recipeService from '../services/recipeService';
 import * as profileService from '../services/profileService';
 import type { Profile } from '../services/profileService';
 import { getErrorMessage } from '../domain/errors';
 
+// Number of recipes per homepage section (one row of 3 columns)
+const HOME_SECTION_SIZE = 3;
+
+export interface HomeRecipes {
+  seasonal: Recipe[]; // daily selection, fitting the current season
+  quick: Recipe[]; // daily selection, 30 minutes or less
+  newest: Recipe[];
+}
+
 interface RecipeState {
   recipes: Recipe[];
+  home: HomeRecipes | null; // homepage; null = not loaded yet
   userRecipes: Recipe[] | null; // "Meine Rezepte"; null = not loaded yet
   currentRecipe: Recipe | null; // detail view; null = not loaded or not found
   currentAuthor: Profile | null; // author of currentRecipe; null = unknown (e.g. account deleted)
@@ -21,6 +32,7 @@ interface RecipeState {
 
 interface RecipeActions {
   loadRecipes: () => Promise<void>;
+  loadHome: () => Promise<void>;
   loadRecipe: (id: string) => Promise<void>;
   createRecipe: (
     input: RecipeInput,
@@ -52,6 +64,7 @@ export const useRecipeStore = create<RecipeState>()((set) => {
 
   return {
     recipes: [],
+    home: null,
     userRecipes: null,
     currentRecipe: null,
     currentAuthor: null,
@@ -63,6 +76,40 @@ export const useRecipeStore = create<RecipeState>()((set) => {
       loadRecipes: () =>
         run(async () => {
           set({ recipes: await recipeService.listRecipes() });
+        }),
+
+      // All three sections in one action: separate run() calls would
+      // overwrite each other's shared loading and error state.
+      // The selection changes daily but is the same for everyone during the day
+      // (random with the date as seed, one seed per section).
+      // Recipes already shown in another section are avoided where possible.
+      loadHome: () =>
+        run(async () => {
+          const now = new Date();
+          const day = toDayKey(now);
+          const [seasonalPool, quickPool, newest] = await Promise.all([
+            recipeService.listRecipesBySeason(getSeason(now)),
+            recipeService.listQuickRecipes(),
+            recipeService.listRecipes(HOME_SECTION_SIZE),
+          ]);
+
+          const shown = new Set(newest.map((r) => r.id));
+          const isShown = (r: Recipe) => shown.has(r.id);
+          const seasonal = pickRandomAvoiding(
+            seasonalPool,
+            HOME_SECTION_SIZE,
+            isShown,
+            seededRandom(`${day}-seasonal`),
+          );
+          seasonal.forEach((r) => shown.add(r.id));
+          const quick = pickRandomAvoiding(
+            quickPool,
+            HOME_SECTION_SIZE,
+            isShown,
+            seededRandom(`${day}-quick`),
+          );
+
+          set({ home: { seasonal, quick, newest } });
         }),
 
       loadRecipe: (id) =>
@@ -93,8 +140,15 @@ export const useRecipeStore = create<RecipeState>()((set) => {
       deleteRecipe: (recipe) =>
         run(async () => {
           await recipeService.deleteRecipe(recipe);
+          const without = (list: Recipe[]) =>
+            list.filter((r) => r.id !== recipe.id);
           set((s) => ({
-            recipes: s.recipes.filter((r) => r.id !== recipe.id),
+            recipes: without(s.recipes),
+            home: s.home && {
+              seasonal: without(s.home.seasonal),
+              quick: without(s.home.quick),
+              newest: without(s.home.newest),
+            },
             userRecipes:
               s.userRecipes?.filter((r) => r.id !== recipe.id) ?? null,
             userRecipeCount:

@@ -5,11 +5,14 @@ import styles from './RecipeCard.module.scss';
 
 interface RecipeCardProps {
   recipe: Recipe;
+  // h3 when the card is inside a section that already has an h2 (e.g. homepage)
+  headingLevel?: 'h2' | 'h3';
 }
 
 // Teaser for the recipe list; the whole card links to the detail page
-export function RecipeCard({ recipe }: RecipeCardProps) {
+export function RecipeCard({ recipe, headingLevel = 'h2' }: RecipeCardProps) {
   const totalMinutes = recipe.prepMinutes + recipe.cookMinutes;
+  const Heading = headingLevel;
 
   return (
     <article className={styles.card}>
@@ -30,12 +33,12 @@ export function RecipeCard({ recipe }: RecipeCardProps) {
         <p className={styles.mealType}>
           {mealTypeLabels(recipe.mealTypes).join(', ')}
         </p>
-        <h2 className={styles.title}>
+        <Heading className={styles.title}>
           {/* The stretched link makes the whole card clickable */}
           <Link to={`/rezepte/${recipe.id}`} className={styles.link}>
             {recipe.title}
           </Link>
-        </h2>
+        </Heading>
         {totalMinutes > 0 && (
           <p className={styles.time}>
             <Clock size={16} aria-hidden="true" /> {totalMinutes} Min.
