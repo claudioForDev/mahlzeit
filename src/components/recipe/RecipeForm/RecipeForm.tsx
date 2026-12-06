@@ -12,6 +12,7 @@ import {
   SEASON_LABELS,
   DIET_LABELS,
   validateRecipeInput,
+  groupIngredients,
   type RecipeInput,
   type MealType,
   type Season,
@@ -29,6 +30,12 @@ interface IngredientRow {
   unit: Unit | typeof NO_AMOUNT;
 }
 
+// An ingredient group as edited in the form; title '' = ungrouped
+interface IngredientGroupRow {
+  title: string;
+  rows: IngredientRow[];
+}
+
 // Unit choice for ingredients without a quantity, e.g. salt or pepper
 const NO_AMOUNT = 'none';
 
@@ -39,10 +46,11 @@ type FormState = Omit<
   prepMinutes: string;
   cookMinutes: string;
   baseServings: string;
-  ingredients: IngredientRow[];
+  ingredientGroups: IngredientGroupRow[]; // flattened to RecipeInput.ingredients on submit
 };
 
 const EMPTY_INGREDIENT: IngredientRow = { name: '', amount: '', unit: 'g' };
+const EMPTY_GROUP: IngredientGroupRow = { title: '', rows: [EMPTY_INGREDIENT] };
 
 const EMPTY_FORM: FormState = {
   title: '',
@@ -53,27 +61,33 @@ const EMPTY_FORM: FormState = {
   mealTypes: ['hauptgericht'],
   seasons: [],
   diets: {},
-  ingredients: [EMPTY_INGREDIENT],
+  ingredientGroups: [EMPTY_GROUP],
   steps: [''],
 };
 
 // Convert strings to numbers and drop empty rows
 function toRecipeInput(form: FormState): RecipeInput {
+  const { ingredientGroups, ...rest } = form;
   return {
-    ...form,
+    ...rest,
     title: form.title.trim(),
     description: form.description.trim(),
     prepMinutes: Number(form.prepMinutes),
     cookMinutes: Number(form.cookMinutes),
     baseServings: Number(form.baseServings),
-    ingredients: form.ingredients
-      .filter((i) => i.name.trim())
-      .map((i) => ({
-        name: i.name.trim(),
-        // amount 0 = no quantity; the unit is not shown then
-        amount: i.unit === NO_AMOUNT ? 0 : Number(i.amount),
-        unit: i.unit === NO_AMOUNT ? UNITS[0] : i.unit,
-      })),
+    ingredients: ingredientGroups.flatMap((group) => {
+      const title = group.title.trim();
+      return group.rows
+        .filter((i) => i.name.trim())
+        .map((i) => ({
+          name: i.name.trim(),
+          // amount 0 = no quantity; the unit is not shown then
+          amount: i.unit === NO_AMOUNT ? 0 : Number(i.amount),
+          unit: i.unit === NO_AMOUNT ? UNITS[0] : i.unit,
+          // Firestore rejects undefined, so only set the key when there is a title
+          ...(title ? { group: title } : {}),
+        }));
+    }),
     steps: form.steps.map((s) => s.trim()).filter(Boolean),
   };
 }
@@ -93,14 +107,17 @@ function toFormState(recipe: RecipeInput): FormState {
     mealTypes: recipe.mealTypes,
     seasons: recipe.seasons,
     diets: recipe.diets,
-    ingredients: recipe.ingredients.length
-      ? recipe.ingredients.map((i) => ({
-          name: i.name,
-          // amount 0 = ingredient without quantity, see toRecipeInput
-          amount: i.amount ? String(i.amount) : '',
-          unit: i.amount ? i.unit : NO_AMOUNT,
+    ingredientGroups: recipe.ingredients.length
+      ? groupIngredients(recipe.ingredients).map((group) => ({
+          title: group.title,
+          rows: group.ingredients.map((i) => ({
+            name: i.name,
+            // amount 0 = ingredient without quantity, see toRecipeInput
+            amount: i.amount ? String(i.amount) : '',
+            unit: i.amount ? i.unit : NO_AMOUNT,
+          })),
         }))
-      : [EMPTY_INGREDIENT],
+      : [EMPTY_GROUP],
     steps: recipe.steps.length ? recipe.steps : [''],
   };
 }
@@ -166,13 +183,28 @@ export function RecipeForm({
   const update = <K extends keyof FormState>(key: K, value: FormState[K]) =>
     setForm((f) => ({ ...f, [key]: value }));
 
-  const updateIngredient = (index: number, patch: Partial<IngredientRow>) =>
+  const updateGroup = (
+    groupIndex: number,
+    change: (group: IngredientGroupRow) => IngredientGroupRow,
+  ) =>
     update(
-      'ingredients',
-      form.ingredients.map((row, i) =>
-        i === index ? { ...row, ...patch } : row,
+      'ingredientGroups',
+      form.ingredientGroups.map((group, g) =>
+        g === groupIndex ? change(group) : group,
       ),
     );
+
+  const updateIngredient = (
+    groupIndex: number,
+    index: number,
+    patch: Partial<IngredientRow>,
+  ) =>
+    updateGroup(groupIndex, (group) => ({
+      ...group,
+      rows: group.rows.map((row, i) =>
+        i === index ? { ...row, ...patch } : row,
+      ),
+    }));
 
   const updateStep = (index: number, value: string) =>
     update(
@@ -334,104 +366,200 @@ export function RecipeForm({
 
       <fieldset>
         <legend className={styles.label}>Zutaten</legend>
-        <ul className={styles.rows}>
-          {form.ingredients.map((row, index) => (
-            <li key={index} className={styles.ingredient}>
-              <input
-                type="text"
-                value={row.name}
-                onChange={(e) =>
-                  updateIngredient(index, { name: e.target.value })
-                }
-                placeholder="Zutat"
-                aria-label={`Zutat ${index + 1}`}
-                className={styles.ingredientName}
-              />
-              <input
-                type="number"
-                min={0}
-                step="any"
-                inputMode="decimal"
-                value={row.amount}
-                disabled={row.unit === NO_AMOUNT}
-                onChange={(e) =>
-                  updateIngredient(index, { amount: e.target.value })
-                }
-                placeholder="Menge"
-                aria-label={`Menge Zutat ${index + 1}`}
-              />
-              <select
-                value={row.unit}
-                onChange={(e) =>
-                  updateIngredient(
-                    index,
-                    e.target.value === NO_AMOUNT
-                      ? { unit: NO_AMOUNT, amount: '' }
-                      : { unit: e.target.value as Unit },
-                  )
-                }
-                aria-label={`Einheit Zutat ${index + 1}`}
-              >
-                <option value={NO_AMOUNT}>ohne Menge</option>
-                {UNITS.map((unit) => (
-                  <option key={unit} value={unit}>
-                    {unit}
-                  </option>
-                ))}
-              </select>
-              {form.ingredients.length > 1 && (
-                <div className={styles.actions}>
-                  <button
-                    type="button"
-                    className={styles.iconButton}
-                    onClick={() =>
-                      update(
-                        'ingredients',
-                        moveItem(form.ingredients, index, index - 1),
-                      )
+        {form.ingredientGroups.map((group, groupIndex) => {
+          const moreGroups = form.ingredientGroups.length > 1;
+          // Only mention the group in labels when there are several
+          const suffix = moreGroups ? ` (Gruppe ${groupIndex + 1})` : '';
+          return (
+            <div key={groupIndex} className={styles.group}>
+              {moreGroups && (
+                <div className={styles.groupHeader}>
+                  <input
+                    type="text"
+                    value={group.title}
+                    onChange={(e) =>
+                      updateGroup(groupIndex, (g) => ({
+                        ...g,
+                        title: e.target.value,
+                      }))
                     }
-                    disabled={index === 0}
-                    aria-label={`Zutat ${index + 1} nach oben`}
-                  >
-                    <ChevronUp size={18} />
-                  </button>
-                  <button
-                    type="button"
-                    className={styles.iconButton}
-                    onClick={() =>
-                      update(
-                        'ingredients',
-                        moveItem(form.ingredients, index, index + 1),
-                      )
-                    }
-                    disabled={index === form.ingredients.length - 1}
-                    aria-label={`Zutat ${index + 1} nach unten`}
-                  >
-                    <ChevronDown size={18} />
-                  </button>
-                  <button
-                    type="button"
-                    className={`${styles.iconButton} ${styles.remove}`}
-                    onClick={() =>
-                      update('ingredients', removeAt(form.ingredients, index))
-                    }
-                    aria-label={`Zutat ${index + 1} entfernen`}
-                  >
-                    <X size={18} />
-                  </button>
+                    placeholder="Titel der Gruppe, z. B. Sauce"
+                    aria-label={`Titel Gruppe ${groupIndex + 1}`}
+                  />
+                  <div className={styles.actions}>
+                    <button
+                      type="button"
+                      className={styles.iconButton}
+                      onClick={() =>
+                        update(
+                          'ingredientGroups',
+                          moveItem(
+                            form.ingredientGroups,
+                            groupIndex,
+                            groupIndex - 1,
+                          ),
+                        )
+                      }
+                      disabled={groupIndex === 0}
+                      aria-label={`Gruppe ${groupIndex + 1} nach oben`}
+                    >
+                      <ChevronUp size={18} />
+                    </button>
+                    <button
+                      type="button"
+                      className={styles.iconButton}
+                      onClick={() =>
+                        update(
+                          'ingredientGroups',
+                          moveItem(
+                            form.ingredientGroups,
+                            groupIndex,
+                            groupIndex + 1,
+                          ),
+                        )
+                      }
+                      disabled={groupIndex === form.ingredientGroups.length - 1}
+                      aria-label={`Gruppe ${groupIndex + 1} nach unten`}
+                    >
+                      <ChevronDown size={18} />
+                    </button>
+                    <button
+                      type="button"
+                      className={`${styles.iconButton} ${styles.remove}`}
+                      onClick={() =>
+                        update(
+                          'ingredientGroups',
+                          removeAt(form.ingredientGroups, groupIndex),
+                        )
+                      }
+                      aria-label={`Gruppe ${groupIndex + 1} entfernen`}
+                    >
+                      <X size={18} />
+                    </button>
+                  </div>
                 </div>
               )}
-            </li>
-          ))}
-        </ul>
+              <ul className={styles.rows}>
+                {group.rows.map((row, index) => (
+                  <li key={index} className={styles.ingredient}>
+                    <input
+                      type="text"
+                      value={row.name}
+                      onChange={(e) =>
+                        updateIngredient(groupIndex, index, {
+                          name: e.target.value,
+                        })
+                      }
+                      placeholder="Zutat"
+                      aria-label={`Zutat ${index + 1}${suffix}`}
+                      className={styles.ingredientName}
+                    />
+                    <input
+                      type="number"
+                      min={0}
+                      step="any"
+                      inputMode="decimal"
+                      value={row.amount}
+                      disabled={row.unit === NO_AMOUNT}
+                      onChange={(e) =>
+                        updateIngredient(groupIndex, index, {
+                          amount: e.target.value,
+                        })
+                      }
+                      placeholder="Menge"
+                      aria-label={`Menge Zutat ${index + 1}${suffix}`}
+                    />
+                    <select
+                      value={row.unit}
+                      onChange={(e) =>
+                        updateIngredient(
+                          groupIndex,
+                          index,
+                          e.target.value === NO_AMOUNT
+                            ? { unit: NO_AMOUNT, amount: '' }
+                            : { unit: e.target.value as Unit },
+                        )
+                      }
+                      aria-label={`Einheit Zutat ${index + 1}${suffix}`}
+                    >
+                      <option value={NO_AMOUNT}>ohne Menge</option>
+                      {UNITS.map((unit) => (
+                        <option key={unit} value={unit}>
+                          {unit}
+                        </option>
+                      ))}
+                    </select>
+                    {group.rows.length > 1 && (
+                      <div className={styles.actions}>
+                        <button
+                          type="button"
+                          className={styles.iconButton}
+                          onClick={() =>
+                            updateGroup(groupIndex, (g) => ({
+                              ...g,
+                              rows: moveItem(g.rows, index, index - 1),
+                            }))
+                          }
+                          disabled={index === 0}
+                          aria-label={`Zutat ${index + 1}${suffix} nach oben`}
+                        >
+                          <ChevronUp size={18} />
+                        </button>
+                        <button
+                          type="button"
+                          className={styles.iconButton}
+                          onClick={() =>
+                            updateGroup(groupIndex, (g) => ({
+                              ...g,
+                              rows: moveItem(g.rows, index, index + 1),
+                            }))
+                          }
+                          disabled={index === group.rows.length - 1}
+                          aria-label={`Zutat ${index + 1}${suffix} nach unten`}
+                        >
+                          <ChevronDown size={18} />
+                        </button>
+                        <button
+                          type="button"
+                          className={`${styles.iconButton} ${styles.remove}`}
+                          onClick={() =>
+                            updateGroup(groupIndex, (g) => ({
+                              ...g,
+                              rows: removeAt(g.rows, index),
+                            }))
+                          }
+                          aria-label={`Zutat ${index + 1}${suffix} entfernen`}
+                        >
+                          <X size={18} />
+                        </button>
+                      </div>
+                    )}
+                  </li>
+                ))}
+              </ul>
+              <button
+                type="button"
+                className={styles.add}
+                onClick={() =>
+                  updateGroup(groupIndex, (g) => ({
+                    ...g,
+                    rows: [...g.rows, EMPTY_INGREDIENT],
+                  }))
+                }
+              >
+                <Plus size={18} /> Zutat hinzufügen{suffix}
+              </button>
+            </div>
+          );
+        })}
         <button
           type="button"
           className={styles.add}
           onClick={() =>
-            update('ingredients', [...form.ingredients, EMPTY_INGREDIENT])
+            update('ingredientGroups', [...form.ingredientGroups, EMPTY_GROUP])
           }
         >
-          <Plus size={18} /> Zutat hinzufügen
+          <Plus size={18} /> Gruppe hinzufügen
         </button>
       </fieldset>
 

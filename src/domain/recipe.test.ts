@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   computeWithin,
   formatDuration,
+  groupIngredients,
   targetWidths,
   toSearchTitle,
   toSrcSet,
@@ -53,6 +54,40 @@ describe('formatDuration', () => {
   it('zeigt volle Stunden ohne Minuten', () => {
     expect(formatDuration(60)).toBe('1\u202Fh');
     expect(formatDuration(120)).toBe('2\u202Fh');
+  });
+});
+
+describe('groupIngredients', () => {
+  const ing = (name: string, group?: string) => ({
+    name,
+    amount: 1,
+    unit: 'g' as const,
+    ...(group ? { group } : {}),
+  });
+
+  it('gibt für Zutaten ohne Gruppe eine Gruppe ohne Titel zurück', () => {
+    expect(groupIngredients([ing('Mehl'), ing('Salz')])).toEqual([
+      { title: '', ingredients: [ing('Mehl'), ing('Salz')] },
+    ]);
+  });
+
+  it('gruppiert nach Titel in der Reihenfolge des ersten Auftretens', () => {
+    const result = groupIngredients([
+      ing('Mehl'),
+      ing('Tomaten', 'Sauce'),
+      ing('Salz'),
+      ing('Zwiebeln', 'Sauce'),
+    ]);
+    expect(result.map((g) => g.title)).toEqual(['', 'Sauce']);
+    expect(result[0].ingredients.map((i) => i.name)).toEqual(['Mehl', 'Salz']);
+    expect(result[1].ingredients.map((i) => i.name)).toEqual([
+      'Tomaten',
+      'Zwiebeln',
+    ]);
+  });
+
+  it('gibt bei leerer Liste keine Gruppen zurück', () => {
+    expect(groupIngredients([])).toEqual([]);
   });
 });
 

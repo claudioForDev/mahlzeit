@@ -1,5 +1,9 @@
 import { useState } from 'react';
-import { scaleAmount, type Ingredient } from '../../../domain/recipe';
+import {
+  scaleAmount,
+  groupIngredients,
+  type Ingredient,
+} from '../../../domain/recipe';
 import styles from './IngredientList.module.scss';
 
 interface IngredientListProps {
@@ -42,19 +46,24 @@ export function IngredientList({
         </div>
       </div>
 
-      <table>
-        <tbody>
-          {ingredients.map((ing, index) => (
-            <tr key={index}>
-              <td>{ing.name}</td>
-              <td>
-                {ing.amount > 0 &&
-                  `${scaleAmount(ing.amount, baseServings, servings)} ${ing.unit}`}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      {groupIngredients(ingredients).map((group, groupIndex) => (
+        <section key={groupIndex} className={styles.group}>
+          {group.title && <h3>{group.title}</h3>}
+          <table>
+            <tbody>
+              {group.ingredients.map((ing, index) => (
+                <tr key={index}>
+                  <td>{ing.name}</td>
+                  <td>
+                    {ing.amount > 0 &&
+                      `${scaleAmount(ing.amount, baseServings, servings)} ${ing.unit}`}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+      ))}
     </div>
   );
 }

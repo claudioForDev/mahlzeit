@@ -63,6 +63,12 @@ export interface Ingredient {
   name: string;
   amount: number;
   unit: Unit;
+  group?: string; // optional group title, e.g. "Sauce"; ingredients without one are ungrouped
+}
+
+export interface IngredientGroup {
+  title: string; // '' = ungrouped
+  ingredients: Ingredient[];
 }
 
 // One size of the recipe image, for srcset
@@ -89,6 +95,22 @@ export interface Recipe {
   imageFolder?: string; // Storage folder with all sizes, for deleting
   authorId: string;
   createdAt: Timestamp;
+}
+
+// Groups ingredients by their group title, in order of first appearance.
+// The data stays a flat list (old recipes without groups keep working).
+export function groupIngredients(ingredients: Ingredient[]): IngredientGroup[] {
+  const groups: IngredientGroup[] = [];
+  for (const ingredient of ingredients) {
+    const title = ingredient.group?.trim() ?? '';
+    let group = groups.find((g) => g.title === title);
+    if (!group) {
+      group = { title, ingredients: [] };
+      groups.push(group);
+    }
+    group.ingredients.push(ingredient);
+  }
+  return groups;
 }
 
 // Scale an amount to a different number of servings
