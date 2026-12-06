@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   computeWithin,
+  formatDuration,
   targetWidths,
   toSearchTitle,
   toSrcSet,
@@ -35,6 +36,23 @@ describe('computeWithin', () => {
 
   it('setzt kein Flag bei mehr als 60 Minuten', () => {
     expect(computeWithin(61)).toEqual({});
+  });
+});
+
+describe('formatDuration', () => {
+  it('zeigt bis 59 Minuten nur Minuten', () => {
+    expect(formatDuration(45)).toBe('45\u202Fmin');
+    expect(formatDuration(59)).toBe('59\u202Fmin');
+  });
+
+  it('teilt ab 60 Minuten in Stunden und Minuten auf', () => {
+    expect(formatDuration(100)).toBe('1\u202Fh 40\u202Fmin');
+    expect(formatDuration(61)).toBe('1\u202Fh 1\u202Fmin');
+  });
+
+  it('zeigt volle Stunden ohne Minuten', () => {
+    expect(formatDuration(60)).toBe('1\u202Fh');
+    expect(formatDuration(120)).toBe('2\u202Fh');
   });
 });
 

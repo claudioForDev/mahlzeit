@@ -1,6 +1,11 @@
 import { Link } from 'react-router-dom';
 import { Clock } from 'lucide-react';
-import { toSrcSet, mealTypeLabels, type Recipe } from '../../../domain/recipe';
+import {
+  toSrcSet,
+  mealTypeLabels,
+  formatDuration,
+  type Recipe,
+} from '../../../domain/recipe';
 import styles from './RecipeCard.module.scss';
 
 interface RecipeCardProps {
@@ -38,7 +43,8 @@ export function RecipeCard({ recipe }: RecipeCardProps) {
         </h2>
         {totalMinutes > 0 && (
           <p className={styles.time}>
-            <Clock size={16} aria-hidden="true" /> {totalMinutes} Min.
+            <Clock size={16} aria-hidden="true" />{' '}
+            {formatDuration(totalMinutes)}
           </p>
         )}
       </div>

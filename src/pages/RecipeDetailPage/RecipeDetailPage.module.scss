@@ -127,10 +127,7 @@
 
           &.itemTime {
             font-size: $font-l;
-          }
-
-          &.itemMinutes {
-            font-size: $font-xs;
+            white-space: nowrap;
           }
         }
       }

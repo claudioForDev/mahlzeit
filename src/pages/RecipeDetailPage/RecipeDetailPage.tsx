@@ -11,6 +11,7 @@ import {
   toSrcSet,
   mealTypeLabels,
   SEASON_LABELS,
+  formatDuration,
   DIET_LABELS,
   type Diet,
 } from '../../domain/recipe';
@@ -121,8 +122,9 @@ export function RecipeDetailPage() {
           {times.map((time) => (
             <div key={time.name} className={styles.item}>
               <span className={styles.itemName}>{time.name}</span>
-              <span className={styles.itemTime}>{time.minutes}</span>
-              <span className={styles.itemMinutes}>Min.</span>
+              <span className={styles.itemTime}>
+                {formatDuration(time.minutes)}
+              </span>
             </div>
           ))}
         </div>

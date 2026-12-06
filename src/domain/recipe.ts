@@ -144,6 +144,19 @@ export function computeWithin(
   return within;
 }
 
+// Formats a duration for display: under 60 min -> "45 min", from 60 min -> "1 h 40 min" / "2 h"
+// Values and units are joined with a narrow no-break space so they never wrap apart
+const NNBSP = '\u202F';
+
+export function formatDuration(totalMinutes: number): string {
+  if (totalMinutes < 60) return `${totalMinutes}${NNBSP}min`;
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+  return minutes === 0
+    ? `${hours}${NNBSP}h`
+    : `${hours}${NNBSP}h ${minutes}${NNBSP}min`;
+}
+
 // Returns the error messages; empty array = valid
 export function validateRecipeInput(input: RecipeInput): string[] {
   const errors: string[] = [];
