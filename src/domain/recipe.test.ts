@@ -10,6 +10,7 @@ import {
   toSrcSet,
   validateRecipeInput,
   scaleAmount,
+  getSeason,
   type RecipeInput,
 } from './recipe';
 
@@ -205,5 +206,21 @@ describe('scaleAmount', () => {
 
   it('rundet auf eine Nachkommastelle', () => {
     expect(scaleAmount(1, 3, 2)).toBe(0.7);
+  });
+});
+
+describe('getSeason', () => {
+  const month = (m: number) => new Date(2026, m - 1, 15);
+
+  it('ordnet die Monate den meteorologischen Jahreszeiten zu', () => {
+    expect(getSeason(month(3))).toBe('fruehling');
+    expect(getSeason(month(5))).toBe('fruehling');
+    expect(getSeason(month(6))).toBe('sommer');
+    expect(getSeason(month(8))).toBe('sommer');
+    expect(getSeason(month(9))).toBe('herbst');
+    expect(getSeason(month(11))).toBe('herbst');
+    expect(getSeason(month(12))).toBe('winter');
+    expect(getSeason(month(1))).toBe('winter');
+    expect(getSeason(month(2))).toBe('winter');
   });
 });

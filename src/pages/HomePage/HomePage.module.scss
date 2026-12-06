@@ -1,0 +1,116 @@
+@use '../../styles/abstracts' as *;
+
+// Greeting with the link to all recipes; stacks on small screens
+.hero {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: $space-m;
+  margin-bottom: $space-l;
+
+  h1 {
+    margin-bottom: 0;
+  }
+}
+
+.subtitle {
+  display: block;
+}
+
+// Recipe sections, separated by a thin line above each one
+.section {
+  padding-top: $space-l;
+  margin-bottom: $space-l;
+  border-top: 1px solid $color-border;
+}
+
+// Title on the left, link to more on the right; the link wraps below on narrow screens
+.sectionHeader {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: $space-s $space-m;
+
+  h2 {
+    margin-bottom: 0;
+  }
+}
+
+.moreLink {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-xs;
+  color: $color-primary;
+  font-weight: $font-bold;
+  text-decoration: none;
+  transition: $transition-default;
+
+  &:hover {
+    color: $color-primary-hover;
+  }
+}
+
+// Wrapper of the recipe row, so the scroll buttons can sit on top of it.
+// Container query units (cqi = 1% of this width) let the buttons be centered
+// on the card image, whose height depends on the card width.
+.slider {
+  position: relative;
+  container-type: inline-size;
+
+  // Distance from the top of the slider to the card image:
+  // margin + padding at the top of the list (see .scroll in RecipeList)
+  --image-top: #{$space-m + $space-xs};
+  // Image center: card width (80% of the row) × 3/4 (aspect ratio) ÷ 2
+  --image-center: calc(var(--image-top) + 80cqi * 0.375);
+
+  @include breakpoint(tablet) {
+    --image-center: calc(var(--image-top) + 45cqi * 0.375); // cards 45% wide
+  }
+}
+
+.scrollButton {
+  position: absolute;
+  top: var(--image-center);
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: $color-primary;
+  color: white;
+  box-shadow: $box-shadow-default;
+  cursor: pointer;
+  transition: background-color $transition-default;
+
+  &:hover {
+    background: $color-primary-hover;
+  }
+}
+
+.scrollButtonPrev {
+  left: 0;
+}
+
+.scrollButtonNext {
+  right: 0;
+}
+
+// Call to action at the end: create a recipe
+.cta {
+  display: grid;
+  justify-items: center;
+  gap: $space-m;
+  padding: $space-l $space-m;
+  text-align: center;
+  background: white;
+  border-radius: $border-radius-default;
+  box-shadow: $box-shadow-default;
+
+  h2 {
+    margin-bottom: 0;
+    font-size: $font-l;
+  }
+}
