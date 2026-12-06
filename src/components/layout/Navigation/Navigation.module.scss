@@ -9,6 +9,16 @@
   background: white;
   border-top: 1px solid $color-border;
   z-index: 10;
+
+  @include breakpoint(tablet) {
+    position: absolute;
+    top: $space-s;
+    right: $space-s;
+    left: unset;
+    bottom: unset;
+    width: fit-content;
+    border-top: none;
+  }
 }
 
 .list {
