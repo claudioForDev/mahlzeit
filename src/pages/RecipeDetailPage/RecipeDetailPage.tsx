@@ -11,9 +11,12 @@ import {
   toSrcSet,
   mealTypeLabels,
   SEASON_LABELS,
+  formatDuration,
+  groupSteps,
   DIET_LABELS,
   type Diet,
 } from '../../domain/recipe';
+import { EquipmentList } from '../../components/recipe/EquipmentList/EquipmentList';
 import { IngredientList } from '../../components/recipe/IngredientList/IngredientList';
 import { RecipeNotes } from '../../components/recipe/RecipeNotes/RecipeNotes';
 import styles from './RecipeDetailPage.module.scss';
@@ -121,8 +124,9 @@ export function RecipeDetailPage() {
           {times.map((time) => (
             <div key={time.name} className={styles.item}>
               <span className={styles.itemName}>{time.name}</span>
-              <span className={styles.itemTime}>{time.minutes}</span>
-              <span className={styles.itemMinutes}>Min.</span>
+              <span className={styles.itemTime}>
+                {formatDuration(time.minutes)}
+              </span>
             </div>
           ))}
         </div>
@@ -142,6 +146,10 @@ export function RecipeDetailPage() {
       )}
 
       {/* key: reset the components' state when switching to another recipe */}
+      {recipe.equipment && recipe.equipment.length > 0 && (
+        <EquipmentList equipment={recipe.equipment} />
+      )}
+
       <IngredientList
         key={`ingredients-${recipe.id}`}
         ingredients={recipe.ingredients}
@@ -150,11 +158,21 @@ export function RecipeDetailPage() {
 
       <div className={styles.preparation}>
         <h2>Zubereitung</h2>
-        <ol>
-          {recipe.steps.map((step, index) => (
-            <li key={index}>{step}</li>
-          ))}
-        </ol>
+        {groupSteps(recipe.steps).map((group, groupIndex) => (
+          <section key={groupIndex} className={styles.stepGroup}>
+            {group.title && <h3>{group.title}</h3>}
+            {/* A single step needs no numbering */}
+            {group.steps.length > 1 ? (
+              <ol>
+                {group.steps.map((step, index) => (
+                  <li key={index}>{step}</li>
+                ))}
+              </ol>
+            ) : (
+              <p>{group.steps[0]}</p>
+            )}
+          </section>
+        ))}
       </div>
 
       <RecipeNotes key={`notes-${recipe.id}`} recipeId={recipe.id} />

@@ -72,6 +72,22 @@ export interface Ingredient {
   name: string;
   amount: number;
   unit: Unit;
+  group?: string; // optional group title, e.g. "Sauce"; ingredients without one are ungrouped
+}
+
+export interface IngredientGroup {
+  title: string; // '' = ungrouped
+  ingredients: Ingredient[];
+}
+
+export interface Step {
+  text: string;
+  group?: string; // optional group title, e.g. "Tomatenmasse"; steps without one are ungrouped
+}
+
+export interface StepGroup {
+  title: string; // '' = ungrouped
+  steps: string[];
 }
 
 // One size of the recipe image, for srcset
@@ -91,14 +107,49 @@ export interface Recipe {
   diets: Partial<Record<Diet, true>>;
   within: Partial<Record<Within, true>>;
   searchTitle: string;
+  equipment?: string[]; // required equipment; missing in older recipes
   ingredients: Ingredient[];
-  steps: string[];
+  steps: Step[];
   baseServings: number;
   images?: RecipeImage[]; // ascending by width
   imageFolder?: string; // Storage folder with all sizes, for deleting
   authorId: string;
   createdAt: Timestamp;
 }
+
+// Groups items by their optional `group` title, in order of first appearance.
+// The data stays a flat list (old recipes without groups keep working).
+function groupByTitle<T extends { group?: string }>(items: T[]) {
+  const groups: { title: string; items: T[] }[] = [];
+  for (const item of items) {
+    const title = item.group?.trim() ?? '';
+    let group = groups.find((g) => g.title === title);
+    if (!group) {
+      group = { title, items: [] };
+      groups.push(group);
+    }
+    group.items.push(item);
+  }
+  return groups;
+}
+
+export const groupIngredients = (
+  ingredients: Ingredient[],
+): IngredientGroup[] =>
+  groupByTitle(ingredients).map(({ title, items }) => ({
+    title,
+    ingredients: items,
+  }));
+
+export const groupSteps = (steps: Step[]): StepGroup[] =>
+  groupByTitle(steps).map(({ title, items }) => ({
+    title,
+    steps: items.map((step) => step.text),
+  }));
+
+// Older recipes store steps as plain strings; convert them to Step objects
+export const normalizeSteps = (steps: (string | Step)[]): Step[] =>
+  steps.map((step) => (typeof step === 'string' ? { text: step } : step));
 
 // Scale an amount to a different number of servings
 export function scaleAmount(
@@ -153,6 +204,19 @@ export function computeWithin(
   return within;
 }
 
+// Formats a duration for display: under 60 min -> "45 min", from 60 min -> "1 h 40 min" / "2 h"
+// Values and units are joined with a narrow no-break space so they never wrap apart
+const NNBSP = '\u202F';
+
+export function formatDuration(totalMinutes: number): string {
+  if (totalMinutes < 60) return `${totalMinutes}${NNBSP}min`;
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+  return minutes === 0
+    ? `${hours}${NNBSP}h`
+    : `${hours}${NNBSP}h ${minutes}${NNBSP}min`;
+}
+
 // Returns the error messages; empty array = valid
 export function validateRecipeInput(input: RecipeInput): string[] {
   const errors: string[] = [];
@@ -166,7 +230,7 @@ export function validateRecipeInput(input: RecipeInput): string[] {
     errors.push('Mindestens eine Zutat angeben.');
   if (input.ingredients.some((i) => i.amount < 0))
     errors.push('Mengen dürfen nicht negativ sein.');
-  if (!input.steps.some((s) => s.trim()))
+  if (!input.steps.some((s) => s.text.trim()))
     errors.push('Mindestens einen Zubereitungsschritt angeben.');
   return errors;
 }

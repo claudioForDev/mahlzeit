@@ -1,0 +1,20 @@
+@use '../../../styles/abstracts' as *;
+
+.equipment {
+  padding-bottom: $space-m;
+  margin-bottom: $space-m;
+  border-bottom: 1px solid $color-border;
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    border-spacing: 0;
+    margin-top: $space-l;
+
+    td {
+      border-top: 1px solid $color-border;
+      padding: $space-s 0;
+      vertical-align: top;
+    }
+  }
+}

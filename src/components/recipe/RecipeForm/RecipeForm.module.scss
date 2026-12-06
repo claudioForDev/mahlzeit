@@ -102,6 +102,30 @@
   }
 }
 
+// Ingredient group: the title row only shows when there are several groups
+.group {
+  margin-bottom: $space-m;
+}
+
+.groupHeader {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: $space-s;
+  align-items: center;
+  margin-bottom: $space-s;
+
+  input {
+    font-weight: $font-bold;
+  }
+}
+
+.equipmentItem {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: $space-s;
+  align-items: center;
+}
+
 .step {
   display: grid;
   grid-template-columns: auto 1fr auto;
