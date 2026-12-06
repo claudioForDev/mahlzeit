@@ -3,6 +3,8 @@ import {
   computeWithin,
   formatDuration,
   groupIngredients,
+  groupSteps,
+  normalizeSteps,
   targetWidths,
   toSearchTitle,
   toSrcSet,
@@ -20,7 +22,7 @@ const validInput: RecipeInput = {
   seasons: ['herbst', 'winter'],
   diets: { vegetarisch: true },
   ingredients: [{ name: 'Hörnli', amount: 300, unit: 'g' }],
-  steps: ['Hörnli kochen.'],
+  steps: [{ text: 'Hörnli kochen.' }],
   baseServings: 4,
 };
 
@@ -91,6 +93,39 @@ describe('groupIngredients', () => {
   });
 });
 
+describe('groupSteps', () => {
+  it('gruppiert Schritte nach Titel und behält die Reihenfolge', () => {
+    expect(
+      groupSteps([
+        { text: 'Tomaten schneiden.', group: 'Tomatenmasse' },
+        { text: 'Tomaten kochen.', group: 'Tomatenmasse' },
+        { text: 'Butter schmelzen.', group: 'Sauce' },
+      ]),
+    ).toEqual([
+      {
+        title: 'Tomatenmasse',
+        steps: ['Tomaten schneiden.', 'Tomaten kochen.'],
+      },
+      { title: 'Sauce', steps: ['Butter schmelzen.'] },
+    ]);
+  });
+
+  it('gibt Schritte ohne Gruppe als Gruppe ohne Titel zurück', () => {
+    expect(groupSteps([{ text: 'A' }, { text: 'B' }])).toEqual([
+      { title: '', steps: ['A', 'B'] },
+    ]);
+  });
+});
+
+describe('normalizeSteps', () => {
+  it('wandelt alte Text-Schritte in Step-Objekte um', () => {
+    expect(normalizeSteps(['Alt', { text: 'Neu', group: 'Sauce' }])).toEqual([
+      { text: 'Alt' },
+      { text: 'Neu', group: 'Sauce' },
+    ]);
+  });
+});
+
 describe('toSearchTitle', () => {
   it('schreibt den Titel klein, inkl. Umlaute', () => {
     expect(toSearchTitle('Älplermagronen mit Apfelmus')).toBe(
@@ -110,7 +145,7 @@ describe('validateRecipeInput', () => {
       title: '   ',
       mealTypes: [],
       ingredients: [{ name: '', amount: 0, unit: 'g' }],
-      steps: [''],
+      steps: [{ text: '' }],
     });
     expect(errors).toEqual([
       'Titel fehlt.',

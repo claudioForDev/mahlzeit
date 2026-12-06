@@ -162,6 +162,16 @@
   .preparation {
     @include section-divider;
 
+    h3 {
+      margin-top: $space-l;
+      font-size: $font-m;
+    }
+
+    // Single step without numbering
+    .stepGroup > p {
+      margin-top: $space-m;
+    }
+
     ol {
       counter-reset: counter;
 

@@ -27,6 +27,7 @@ import {
   computeWithin,
   targetWidths,
   toSearchTitle,
+  normalizeSteps,
   type Recipe,
   type RecipeImage,
   type RecipeInput,
@@ -37,8 +38,15 @@ const recipesCol = collection(db, 'recipes');
 // Temporary page size; real pagination comes with the filter and search module
 const PAGE_SIZE = 20;
 
-const toRecipe = (snap: DocumentSnapshot) =>
-  ({ id: snap.id, ...snap.data() }) as Recipe;
+// Older recipes store steps as plain strings, so normalize them when reading
+const toRecipe = (snap: DocumentSnapshot) => {
+  const data = snap.data();
+  return {
+    id: snap.id,
+    ...data,
+    steps: normalizeSteps(data?.steps ?? []),
+  } as Recipe;
+};
 
 // Upload the image in several widths to recipes/{uid}/{recipeId}/{width}-{version}.webp.
 // imageFolder is needed later to remove all sizes when deleting.

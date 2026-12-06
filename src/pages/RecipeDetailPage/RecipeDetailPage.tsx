@@ -12,6 +12,7 @@ import {
   mealTypeLabels,
   SEASON_LABELS,
   formatDuration,
+  groupSteps,
   DIET_LABELS,
   type Diet,
 } from '../../domain/recipe';
@@ -152,11 +153,21 @@ export function RecipeDetailPage() {
 
       <div className={styles.preparation}>
         <h2>Zubereitung</h2>
-        <ol>
-          {recipe.steps.map((step, index) => (
-            <li key={index}>{step}</li>
-          ))}
-        </ol>
+        {groupSteps(recipe.steps).map((group, groupIndex) => (
+          <section key={groupIndex} className={styles.stepGroup}>
+            {group.title && <h3>{group.title}</h3>}
+            {/* A single step needs no numbering */}
+            {group.steps.length > 1 ? (
+              <ol>
+                {group.steps.map((step, index) => (
+                  <li key={index}>{step}</li>
+                ))}
+              </ol>
+            ) : (
+              <p>{group.steps[0]}</p>
+            )}
+          </section>
+        ))}
       </div>
 
       <RecipeNotes key={`notes-${recipe.id}`} recipeId={recipe.id} />
