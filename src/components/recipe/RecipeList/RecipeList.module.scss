@@ -16,3 +16,51 @@
     grid-template-columns: repeat(3, 1fr);
   }
 }
+
+// One row that scrolls horizontally and snaps to the cards.
+// The list reaches to the screen edges (negative margin = padding of main),
+// so the cut-off next card shows that there is more to swipe.
+.scroll {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 80%;
+  gap: $space-m;
+  margin: $space-m (-$space-m) 0;
+  // Room for the hover lift and the shadow, which overflow would cut off
+  padding: $space-xs $space-m $space-s;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: $space-m;
+  list-style: none;
+  // Hidden: swiping, trackpad, Tab and the scroll buttons take over its job
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none; // older Safari
+  }
+
+  // Smooth scrolling for the scroll buttons, unless reduced motion is preferred
+  @media (prefers-reduced-motion: no-preference) {
+    scroll-behavior: smooth;
+  }
+
+  > li {
+    scroll-snap-align: start;
+  }
+
+  @include breakpoint(tablet) {
+    grid-auto-columns: 45%;
+    margin-inline: -$space-l;
+    padding-inline: $space-l;
+    scroll-padding-inline: $space-l;
+  }
+
+  // Enough room for all cards: normal grid with 3 columns
+  @include breakpoint(desktop) {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(3, 1fr);
+    margin-inline: 0;
+    padding-inline: 0;
+    overflow-x: visible;
+  }
+}
