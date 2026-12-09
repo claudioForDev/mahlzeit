@@ -69,10 +69,10 @@ In der **Emulator UI** sieht man die angelegten User, die Firestore-Dokumente un
 
 Es gibt zwei Ordner mit Emulator-Daten:
 
-| Ordner           | Inhalt                                                      | Im Repo |
-| ---------------- | ----------------------------------------------------------- | ------- |
-| `emulator-seed/` | Startdaten: Test-User und ein paar Beispielrezepte mit Bild | ja      |
-| `emulator-data/` | Lokale Arbeitsdaten                                         | nein    |
+| Ordner           | Inhalt                                                                                            | Im Repo |
+| ---------------- | ------------------------------------------------------------------------------------------------- | ------- |
+| `emulator-seed/` | Startdaten: Test-User und 34 Beispielrezepte mit Bild (Quellen in `emulator-seed/BILDQUELLEN.md`) | ja      |
+| `emulator-data/` | Lokale Arbeitsdaten                                                                               | nein    |
 
 Nach einem frischen Clone startet man **einmal** mit den Startdaten:
 
