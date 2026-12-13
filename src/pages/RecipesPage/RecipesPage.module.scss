@@ -1,0 +1,42 @@
+@use '../../styles/abstracts' as *;
+
+// Search field and filter button side by side
+.toolbar {
+  display: flex;
+  gap: $space-s;
+  margin-top: $space-m;
+
+  @include breakpoint(tablet) {
+    gap: $space-m;
+  }
+}
+
+.mealTypes {
+  margin-top: $space-s;
+}
+
+.count {
+  margin-top: $space-l;
+  color: $color-text-light;
+}
+
+.empty {
+  margin-top: $space-s;
+}
+
+// While a new search is loading
+.stale {
+  opacity: 0.5;
+  transition: opacity $transition-default;
+}
+
+.more {
+  display: flex;
+  justify-content: center;
+  margin-top: $space-l;
+
+  button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+  }
+}

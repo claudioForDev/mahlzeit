@@ -107,6 +107,11 @@ export interface Recipe {
   diets: Partial<Record<Diet, true>>;
   within: Partial<Record<Within, true>>;
   searchTitle: string;
+  // Derived fields for search and filter queries, see domain/search.ts.
+  // Missing in recipes saved before the search module.
+  searchTokens?: string[];
+  mealTypeFlags?: Partial<Record<MealType, true>>;
+  seasonFlags?: Partial<Record<Season, true>>;
   equipment?: string[]; // required equipment; missing in older recipes
   ingredients: Ingredient[];
   steps: Step[];
@@ -165,6 +170,9 @@ export type RecipeInput = Omit<
   Recipe,
   | 'id'
   | 'searchTitle'
+  | 'searchTokens'
+  | 'mealTypeFlags'
+  | 'seasonFlags'
   | 'within'
   | 'authorId'
   | 'createdAt'

@@ -4,9 +4,19 @@ import { useAuthStore, selectIsAnonymous } from '../../store/authStore';
 import { useRecipeStore, useRecipeActions } from '../../store/recipeStore';
 import { getGreeting } from '../../domain/home';
 import { getSeason, SEASON_LABELS } from '../../domain/recipe';
+import {
+  EMPTY_FILTER,
+  filterToParams,
+  type RecipeFilter,
+} from '../../domain/search';
 import { FormMessage } from '../../components/ui/FormMessage/FormMessage';
 import { HomeSection } from './HomeSection';
 import styles from './HomePage.module.scss';
+
+// Link to the recipes page with a filter set; built with the same function
+// as the recipes page, so the URL parameters always match
+const recipesWith = (filter: Partial<RecipeFilter>) =>
+  `/rezepte?${filterToParams({ ...EMPTY_FILTER, ...filter })}`;
 
 export function HomePage() {
   const isAnonymous = useAuthStore(selectIsAnonymous);
@@ -50,13 +60,13 @@ export function HomePage() {
           <HomeSection
             title={`Jetzt im ${seasonLabel}`}
             recipes={home.seasonal}
-            linkTo={`/rezepte?saison=${season}`}
+            linkTo={recipesWith({ season })}
             linkLabel={`Mehr Rezepte aus dem ${seasonLabel}`}
           />
           <HomeSection
             title="Schnell gemacht"
             recipes={home.quick}
-            linkTo="/rezepte?zeit=max30"
+            linkTo={recipesWith({ within: 'max30' })}
             linkLabel="Mehr schnelle Rezepte"
           />
           <HomeSection

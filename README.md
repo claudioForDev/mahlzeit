@@ -1,6 +1,6 @@
 # Mahlzeit
 
-Mahlzeit ist ein persönliches Rezeptbuch als Single Page Application: Rezepte erfassen, nach Menüart, Ernährung, Saison und Dauer filtern und sortieren, Favoriten speichern, Portionen umrechnen.
+Mahlzeit ist ein persönliches Rezeptbuch als Single Page Application: Rezepte erfassen, durchsuchen und nach Speiseart, Ernährung, Jahreszeit und Gesamtzeit filtern, Favoriten speichern, Portionen umrechnen.
 
 CAS Front-End Engineering, Projekt 2. Team: Claudio und Marisa.
 
@@ -14,7 +14,7 @@ Hinweis: Für den Bild-Upload verwenden wir Firebase Storage.
 1. **User** – Nutzung anonym oder mit Konto, Registrierung, Login/Logout, Profil
 2. **Security** – Rollen (Normaler User, Anonymer User), Firestore Security Rules
 3. **Rezept CRUD** – erfassen, einsehen, editieren, löschen
-4. **Filterung und Suche** – Suche nach Titel, Filter nach Menüart, Ernährung, Dauer und Saison, Sortierung nach Datum, alles serverseitig als Firestore-Abfrage mit Seitenaufteilung
+4. **Filterung und Suche** – Live-Suche im Titel (auch Wortteile, ohne Umlaute), Filter nach Speiseart, Ernährung, Jahreszeit und Gesamtzeit, alles serverseitig als Firestore-Abfrage mit Seitenaufteilung («Mehr laden»), Filter in der URL
 5. **Favorisieren** – Rezepte markieren (auch anonym), eigener Favoriten-Bereich
 
 ## Installation
@@ -69,10 +69,10 @@ In der **Emulator UI** sieht man die angelegten User, die Firestore-Dokumente un
 
 Es gibt zwei Ordner mit Emulator-Daten:
 
-| Ordner           | Inhalt                                                                                            | Im Repo |
-| ---------------- | ------------------------------------------------------------------------------------------------- | ------- |
-| `emulator-seed/` | Startdaten: Test-User und 34 Beispielrezepte mit Bild (Quellen in `emulator-seed/BILDQUELLEN.md`) | ja      |
-| `emulator-data/` | Lokale Arbeitsdaten                                                                               | nein    |
+| Ordner           | Inhalt                                                                              | Im Repo |
+| ---------------- | ----------------------------------------------------------------------------------- | ------- |
+| `emulator-seed/` | Startdaten: Test-User und 34 Beispielrezepte mit Bild (Quellen in `BILDQUELLEN.md`) | ja      |
+| `emulator-data/` | Lokale Arbeitsdaten                                                                 | nein    |
 
 Nach einem frischen Clone startet man **einmal** mit den Startdaten:
 
@@ -92,9 +92,28 @@ npm run emulators:save-seed
 
 Dabei darauf achten, dass keine echten E-Mail-Adressen oder persönlichen Daten in den Startdaten landen.
 
+Die Firestore-Daten in den Startdaten sind binär, Git kann Konflikte darin nicht zusammenführen. Darum ändert immer nur ein Branch die Startdaten, nach Absprache; die anderen holen danach `main` und exportieren nicht selbst.
+
+#### Suchfelder nachrüsten
+
+Suche und Filter brauchen abgeleitete Felder (`searchTokens`, `mealTypeFlags`, `seasonFlags`), siehe `src/domain/search.ts`. Neue und bearbeitete Rezepte bekommen sie automatisch, die Startdaten enthalten sie bereits. Nur Rezepte in älteren lokalen Daten (`emulator-data/` von vor dem Suchmodul) haben sie nicht und werden von Suche und Filtern nicht gefunden. Entweder mit `npm run emulators:seed` neu beginnen oder bei laufenden Emulatoren nachrüsten:
+
+```bash
+node scripts/migrate-search-fields.ts
+```
+
+Das Skript ändert nur den lokalen Emulator und kann beliebig oft laufen. Es hilft auch, falls sich die Berechnung der Suchfelder später ändert.
+
+## Suche und Filter
+
+- Firestore hat keine Volltextsuche und erlaubt nur einen Array-Filter pro Abfrage. Darum speichert der Service beim Speichern abgeleitete Felder: alle Wortteile des Titels als `searchTokens` (für `array-contains`) und Speiseart und Jahreszeit zusätzlich als Maps (`{ herbst: true }`), die sich mit `==` beliebig kombinieren lassen.
+- Weil nur `==` und ein `array-contains` vorkommen, braucht es keine Composite Indexes.
+- Bei mehreren Suchwörtern sucht Firestore nach dem längsten, die übrigen werden im Browser geprüft.
+- Der Filter steht in der URL, z.B. `/rezepte?q=suppe&art=vorspeise&ernaehrung=vegan,glutenfrei&dauer=30`.
+
 ## Tests
 
-`npm run test` (Unit-Tests für Domain-Logik).
+`npm run test` (Unit-Tests für Domain-Logik und den Such-Store).
 ...
 
 ## Deployment
