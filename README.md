@@ -94,22 +94,13 @@ Dabei darauf achten, dass keine echten E-Mail-Adressen oder persönlichen Daten 
 
 Die Firestore-Daten in den Startdaten sind binär, Git kann Konflikte darin nicht zusammenführen. Darum ändert immer nur ein Branch die Startdaten, nach Absprache; die anderen holen danach `main` und exportieren nicht selbst.
 
-#### Suchfelder nachrüsten
-
-Suche und Filter brauchen abgeleitete Felder (`searchTokens`, `mealTypeFlags`, `seasonFlags`), siehe `src/domain/search.ts`. Neue und bearbeitete Rezepte bekommen sie automatisch, die Startdaten enthalten sie bereits. Nur Rezepte in älteren lokalen Daten (`emulator-data/` von vor dem Suchmodul) haben sie nicht und werden von Suche und Filtern nicht gefunden. Entweder mit `npm run emulators:seed` neu beginnen oder bei laufenden Emulatoren nachrüsten:
-
-```bash
-node scripts/migrate-search-fields.ts
-```
-
-Das Skript ändert nur den lokalen Emulator und kann beliebig oft laufen. Es hilft auch, falls sich die Berechnung der Suchfelder später ändert.
-
 ## Suche und Filter
 
 - Firestore hat keine Volltextsuche und erlaubt nur einen Array-Filter pro Abfrage. Darum speichert der Service beim Speichern abgeleitete Felder: alle Wortteile des Titels als `searchTokens` (für `array-contains`) und Speiseart und Jahreszeit zusätzlich als Maps (`{ herbst: true }`), die sich mit `==` beliebig kombinieren lassen.
 - Weil nur `==` und ein `array-contains` vorkommen, braucht es keine Composite Indexes.
 - Bei mehreren Suchwörtern sucht Firestore nach dem längsten, die übrigen werden im Browser geprüft.
 - Der Filter steht in der URL, z.B. `/rezepte?q=suppe&art=vorspeise&ernaehrung=vegan,glutenfrei&dauer=30`.
+- Neue und bearbeitete Rezepte bekommen die Felder automatisch, die Startdaten enthalten sie. Wer noch lokale Daten (`emulator-data/`) von vor dem Suchmodul hat, findet damit nichts und startet am besten neu mit `npm run emulators:seed`.
 
 ## Tests
 
