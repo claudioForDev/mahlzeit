@@ -92,17 +92,17 @@ npm run emulators:save-seed
 
 Dabei darauf achten, dass keine echten E-Mail-Adressen oder persönlichen Daten in den Startdaten landen.
 
-Die Firestore-Daten in den Startdaten sind binär, Git kann Konflikte darin nicht zusammenführen. Darum exportiert immer nur eine Person die Startdaten neu, nachdem die anderen Branches in `main` sind.
+Die Firestore-Daten in den Startdaten sind binär, Git kann Konflikte darin nicht zusammenführen. Darum ändert immer nur ein Branch die Startdaten, nach Absprache; die anderen holen danach `main` und exportieren nicht selbst.
 
-#### Suchfelder nachrüsten (vorübergehend)
+#### Suchfelder nachrüsten
 
-Suche und Filter brauchen abgeleitete Felder (`searchTokens`, `mealTypeFlags`, `seasonFlags`), siehe `src/domain/search.ts`. Neue und bearbeitete Rezepte bekommen sie automatisch. Rezepte, die vor dem Suchmodul gespeichert wurden, haben sie nicht und werden von Suche und Filtern nicht gefunden. Bei laufenden Emulatoren nachrüsten:
+Suche und Filter brauchen abgeleitete Felder (`searchTokens`, `mealTypeFlags`, `seasonFlags`), siehe `src/domain/search.ts`. Neue und bearbeitete Rezepte bekommen sie automatisch, die Startdaten enthalten sie bereits. Nur Rezepte in älteren lokalen Daten (`emulator-data/` von vor dem Suchmodul) haben sie nicht und werden von Suche und Filtern nicht gefunden. Entweder mit `npm run emulators:seed` neu beginnen oder bei laufenden Emulatoren nachrüsten:
 
 ```bash
 node scripts/migrate-search-fields.ts
 ```
 
-Das Skript ändert nur den lokalen Emulator und kann beliebig oft laufen. Sobald die Startdaten mit den neuen Feldern exportiert sind, ist es nicht mehr nötig.
+Das Skript ändert nur den lokalen Emulator und kann beliebig oft laufen. Es hilft auch, falls sich die Berechnung der Suchfelder später ändert.
 
 ## Suche und Filter
 
