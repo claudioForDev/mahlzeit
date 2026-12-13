@@ -2,6 +2,7 @@ import { Header } from './components/layout/Header/Header';
 import { Routes, Route } from 'react-router-dom';
 import { ProfilePage } from './pages/profile/ProfilePage';
 import { Navigation } from './components/layout/Navigation/Navigation';
+import { ScrollToTop } from './components/layout/ScrollToTop/ScrollToTop';
 import { HomePage } from './pages/HomePage/HomePage';
 import { RecipesPage } from './pages/RecipesPage/RecipesPage';
 import { FavoritesPage } from './pages/FavoritesPage/FavoritesPage';
@@ -18,6 +19,7 @@ function App() {
 
   return (
     <>
+      <ScrollToTop />
       <Header />
       <Navigation />
       <main>
