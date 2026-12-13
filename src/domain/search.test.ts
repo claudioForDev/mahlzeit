@@ -10,14 +10,24 @@ import {
   toFlags,
   toSearchFields,
   toSearchTokens,
+  normalizeText,
   toWords,
   type RecipeFilter,
 } from './search';
 
+describe('normalizeText', () => {
+  it('schreibt klein und entfernt Umlaute und Akzente', () => {
+    expect(normalizeText('Käsefondue moitié-moitié')).toBe(
+      'kasefondue moitie-moitie',
+    );
+    expect(normalizeText('Tiramisù')).toBe('tiramisu');
+  });
+});
+
 describe('toWords', () => {
-  it('trennt an Bindestrichen, Leerzeichen und Satzzeichen und schreibt klein', () => {
+  it('trennt an Bindestrichen, Leerzeichen und Satzzeichen und normalisiert', () => {
     expect(toWords('Gemüse-Lasagne (vegan)')).toEqual([
-      'gemüse',
+      'gemuse',
       'lasagne',
       'vegan',
     ]);
@@ -42,8 +52,14 @@ describe('toSearchTokens', () => {
   it('findet auch das Ende zusammengesetzter Wörter', () => {
     const tokens = toSearchTokens('Hokkaido-Kürbiscremesuppe');
     expect(tokens).toContain('suppe');
-    expect(tokens).toContain('kürbis');
+    expect(tokens).toContain('kurbis');
     expect(tokens).toContain('hokkaido');
+  });
+
+  it('findet mit und ohne Umlaut dasselbe', () => {
+    const tokens = toSearchTokens('Käsefondue');
+    expect(tokens).toContain(parseQuery('käse').token);
+    expect(tokens).toContain(parseQuery('kase').token);
   });
 
   it('enthält keine Teile über Wortgrenzen hinweg', () => {
@@ -108,6 +124,12 @@ describe('matchesWords', () => {
 
   it('passt nicht, wenn ein Wort fehlt', () => {
     expect(matchesWords('pasta al limone', ['pasta', 'pesto'])).toBe(false);
+  });
+
+  it('vergleicht ohne Umlaute und Gross-/Kleinschreibung', () => {
+    expect(matchesWords('Käsefondue moitié-moitié', ['kase', 'moitie'])).toBe(
+      true,
+    );
   });
 
   it('passt ohne Wörter immer', () => {

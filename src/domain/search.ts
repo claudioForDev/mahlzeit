@@ -23,11 +23,16 @@ import {
 // Shorter search words would match almost everything
 const MIN_TOKEN_LENGTH = 2;
 
-// Lowercase words of a text; hyphens, spaces and punctuation separate words.
-// "Gemüse-Lasagne (vegan)" -> ["gemüse", "lasagne", "vegan"]
+// Lowercase and without accents, so "kase" finds "Käse" and "tiramisu"
+// finds "Tiramisù". Applied to titles and search words alike, so "käse"
+// still finds "Käse". (NFD splits "ä" into "a" + accent mark, \p{M} removes it.)
+export const normalizeText = (text: string) =>
+  text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
+
+// Normalized words of a text; hyphens, spaces and punctuation separate words.
+// "Gemüse-Lasagne (vegan)" -> ["gemuse", "lasagne", "vegan"]
 export const toWords = (text: string) =>
-  text
-    .toLowerCase()
+  normalizeText(text)
     .split(/[^\p{L}\p{N}]+/u)
     .filter((word) => word.length >= MIN_TOKEN_LENGTH);
 
@@ -84,9 +89,11 @@ export function parseQuery(query: string): ParsedQuery {
   return { token, words };
 }
 
-// True if the title contains every word of the query
-export const matchesWords = (searchTitle: string, words: string[]) =>
-  words.every((word) => searchTitle.includes(word));
+// True if the title contains every (normalized) word of the query
+export function matchesWords(title: string, words: string[]) {
+  const text = normalizeText(title);
+  return words.every((word) => text.includes(word));
+}
 
 // ---------------------------------------------------------------------------
 // Filter
