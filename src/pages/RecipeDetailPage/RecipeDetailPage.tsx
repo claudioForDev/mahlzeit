@@ -129,15 +129,14 @@ export function RecipeDetailPage() {
             </div>
           ))}
         </div>
-        {author && (
-          <div className={styles.author}>
-            <Avatar photoURL={author.photoURL} alt="" size="small" />
-            <span className={styles.authorName}>
-              <span className="visually-hidden">Rezept von </span>
-              {author.displayName}
-            </span>
-          </div>
-        )}
+        {/* No profile = account deleted: the recipe stays, the author is anonymized */}
+        <div className={styles.author}>
+          <Avatar photoURL={author?.photoURL ?? null} alt="" size="small" />
+          <span className={styles.authorName}>
+            <span className="visually-hidden">Rezept von </span>
+            {author?.displayName || 'Gelöschter Benutzer'}
+          </span>
+        </div>
       </div>
 
       {recipe.description && (
