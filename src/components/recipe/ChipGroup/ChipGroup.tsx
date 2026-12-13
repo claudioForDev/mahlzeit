@@ -7,6 +7,8 @@ interface ChipGroupProps<T extends string> {
   options: Record<T, string>; // value -> label
   isSelected: (value: T) => boolean;
   onToggle: (value: T) => void;
+  hideLegend?: boolean; // legend only for screen readers, e.g. when the context is clear
+  scroll?: boolean; // one row that scrolls horizontally instead of wrapping
 }
 
 // Selection as "chips". Real radio/checkbox inputs under the hood so keyboard and screen readers work.
@@ -17,11 +19,15 @@ export function ChipGroup<T extends string>({
   options,
   isSelected,
   onToggle,
+  hideLegend = false,
+  scroll = false,
 }: ChipGroupProps<T>) {
   return (
-    <fieldset>
-      <legend className={styles.legend}>{legend}</legend>
-      <div className={styles.chips}>
+    <fieldset className={styles.fieldset}>
+      <legend className={hideLegend ? 'visually-hidden' : styles.legend}>
+        {legend}
+      </legend>
+      <div className={scroll ? styles.scroll : styles.chips}>
         {(Object.entries(options) as [T, string][]).map(([value, label]) => (
           <label key={value} className={styles.chip}>
             <input
