@@ -6,6 +6,7 @@ import {
   formatDuration,
   type Recipe,
 } from '../../../domain/recipe';
+import { FavoriteButton } from '../FavoriteButton/FavoriteButton';
 import styles from './RecipeCard.module.scss';
 
 interface RecipeCardProps {
@@ -21,6 +22,7 @@ export function RecipeCard({ recipe, headingLevel = 'h2' }: RecipeCardProps) {
 
   return (
     <article className={styles.card}>
+      <FavoriteButton recipeId={recipe.id} title={recipe.title} />
       {recipe.images?.length ? (
         <img
           className={styles.image}

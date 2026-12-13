@@ -21,6 +21,7 @@ import { IngredientList } from '../../components/recipe/IngredientList/Ingredien
 import { RecipeNotes } from '../../components/recipe/RecipeNotes/RecipeNotes';
 import styles from './RecipeDetailPage.module.scss';
 import { ShareButton } from '../../components/recipe/ShareButton/ShareButton';
+import { FavoriteButton } from '../../components/recipe/FavoriteButton/FavoriteButton';
 import { FormMessage } from '../../components/ui/FormMessage/FormMessage';
 import { BackLink } from '../../components/ui/BackLink/BackLink';
 import { Avatar } from '../../components/ui/Avatar/Avatar';
@@ -88,10 +89,8 @@ export function RecipeDetailPage() {
           Zurück
         </BackLink>
 
-        {/* TODO: favorites, once the module is built */}
-        <button type="button" className={`btn btn--favorite ${styles.favBtn}`}>
-          Favorit
-        </button>
+        {/* Positions itself in the top right corner of the header */}
+        <FavoriteButton recipeId={recipe.id} title={recipe.title} />
 
         {/* Bar over the bottom of the image: title on the left, categories on the right */}
         <div className={styles.titleArea}>

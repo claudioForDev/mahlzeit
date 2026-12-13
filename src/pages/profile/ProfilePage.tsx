@@ -10,6 +10,7 @@ import { useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Pencil, LifeBuoy, LogOut, ChefHat } from 'lucide-react';
 import { useRecipeActions, useRecipeStore } from '../../store/recipeStore';
+import { useFavoriteCount } from '../../store/favoriteStore';
 
 export function ProfilePage() {
   const currentUser = useAuthStore((s) => s.currentUser);
@@ -22,6 +23,7 @@ export function ProfilePage() {
 
   const userRecipeCount = useRecipeStore((s) => s.userRecipeCount);
   const { loadUserRecipeCount } = useRecipeActions();
+  const favoriteCount = useFavoriteCount(); // loaded at sign-in, see wiring.ts
 
   // Before the early return below (rules of hooks); anonymous users can't create recipes
   useEffect(() => {
@@ -83,9 +85,11 @@ export function ProfilePage() {
               Rezepte
             </Link>
           </li>
-          <li className={styles.statItem}>
-            <span className={styles.statCount}>Anzahl</span>
-            Favoriten
+          <li>
+            <Link to="/favoriten" className={styles.statItem}>
+              <span className={styles.statCount}>{favoriteCount ?? '–'}</span>
+              Favoriten
+            </Link>
           </li>
         </ul>
 

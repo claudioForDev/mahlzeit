@@ -1,0 +1,25 @@
+@use '../../../styles/abstracts' as *;
+
+// Sits above the stretched link of the card (z-index), so it stays clickable
+.button {
+  position: absolute;
+  top: $space-s;
+  right: $space-s;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: white;
+  color: $color-secondary;
+  box-shadow: $box-shadow-default;
+  cursor: pointer;
+  transition: transform $transition-default;
+
+  &:hover {
+    transform: scale(1.1);
+  }
+}
