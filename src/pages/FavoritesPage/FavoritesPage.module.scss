@@ -1,0 +1,6 @@
+@use '../../styles/abstracts' as *;
+
+// Space between the login hint and the recipe cards below it
+.notice {
+  margin-bottom: $space-l;
+}
