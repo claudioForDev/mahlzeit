@@ -8,13 +8,49 @@
   text-transform: uppercase;
 }
 
+// Browser default border and padding, also outside of .form
+.fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
 .chips {
   display: flex;
   flex-wrap: wrap;
   gap: $space-s;
 }
 
+// One row that scrolls horizontally on small screens and reaches to the
+// screen edges (negative margin = padding of main), like the homepage rows.
+// The vertical padding leaves room for the focus outline.
+// Thin scrollbar stays visible: there are no scroll buttons here, and mouse
+// users in a narrow window need a way to reach the last chips.
+.scroll {
+  display: flex;
+  gap: $space-s;
+  margin-inline: -$space-m;
+  padding: $space-xs $space-m $space-s;
+  overflow-x: auto;
+  scrollbar-width: thin;
+
+  @include breakpoint(tablet) {
+    margin-inline: -$space-l;
+    padding-inline: $space-l;
+  }
+
+  // Wide enough: wrap like normal chips
+  @include breakpoint(desktop) {
+    flex-wrap: wrap;
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+}
+
 .chip {
+  flex-shrink: 0;
+  white-space: nowrap;
   padding: 6px 14px;
   border: 1px solid $color-border;
   border-radius: 999px;

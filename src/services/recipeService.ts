@@ -33,14 +33,18 @@ import {
   type RecipeInput,
   type Season,
 } from '../domain/recipe';
+import { toSearchFields } from '../domain/search';
 
-const recipesCol = collection(db, 'recipes');
+// Also used by searchService
+export const recipesCol = collection(db, 'recipes');
 
-// Temporary page size; real pagination comes with the filter and search module
+// Default number for listRecipes. The recipes page pages through
+// searchService instead (search, filter and "Mehr laden").
 const PAGE_SIZE = 20;
 
-// Older recipes store steps as plain strings, so normalize them when reading
-const toRecipe = (snap: DocumentSnapshot) => {
+// Older recipes store steps as plain strings, so normalize them when reading.
+// Exported for searchService.
+export const toRecipe = (snap: DocumentSnapshot) => {
   const data = snap.data();
   return {
     id: snap.id,
@@ -99,6 +103,7 @@ export async function createRecipe(input: RecipeInput, image?: File) {
     ...imageFields,
     title,
     searchTitle: toSearchTitle(title),
+    ...toSearchFields({ ...input, title }),
     within: computeWithin(input.prepMinutes + input.cookMinutes),
     authorId: user.uid,
     createdAt: serverTimestamp(),
@@ -129,6 +134,7 @@ export async function updateRecipe(
     ...imageFields,
     title,
     searchTitle: toSearchTitle(title),
+    ...toSearchFields({ ...input, title }),
     within: computeWithin(input.prepMinutes + input.cookMinutes),
   });
 

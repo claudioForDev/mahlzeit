@@ -1,0 +1,118 @@
+@use '../../../styles/abstracts' as *;
+
+// Same height as the search field, filled when the panel is open
+.filterButton {
+  position: relative;
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border: 1px solid $color-border;
+  border-radius: $border-radius-default;
+  background: white;
+  color: $color-text;
+  transition:
+    background-color $transition-default,
+    border-color $transition-default;
+
+  &:hover {
+    border-color: $color-text-light;
+  }
+
+  &[aria-expanded='true'] {
+    border-color: $color-primary;
+    background: $color-primary;
+    color: white;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $color-primary;
+    outline-offset: 2px;
+  }
+}
+
+// Number of active filters in the panel
+.badge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  display: grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: $color-secondary;
+  color: white;
+  font-size: $font-xs;
+  font-weight: $font-bold;
+}
+
+.panel {
+  display: grid;
+  gap: $space-m;
+  margin-top: $space-m;
+  padding: $space-m;
+  border-radius: $border-radius-default;
+  background: white;
+  box-shadow: $box-shadow-default;
+
+  // hidden must win over display: grid
+  &[hidden] {
+    display: none;
+  }
+
+  @include breakpoint(tablet) {
+    padding: $space-l;
+  }
+}
+
+.active {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space-s $space-m;
+  margin-top: $space-m;
+}
+
+.activeList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-s;
+}
+
+// Selected look like the chips, with an x to remove
+.activeChip {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-xs;
+  padding: 6px 10px 6px 14px;
+  border: 1px solid $color-primary;
+  border-radius: 999px;
+  background: $color-primary;
+  color: white;
+  transition: background-color $transition-default;
+
+  &:hover {
+    border-color: $color-primary-hover;
+    background: $color-primary-hover;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $color-primary;
+    outline-offset: 2px;
+  }
+}
+
+.reset {
+  padding: $space-xs 0;
+  color: $color-primary;
+  font-weight: $font-bold;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+
+  &:hover {
+    color: $color-primary-hover;
+  }
+}
