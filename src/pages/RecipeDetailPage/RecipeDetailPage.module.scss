@@ -32,6 +32,7 @@
 
       .tagList {
         display: flex;
+        flex-wrap: wrap;
         gap: $space-s;
         margin: $space-s 0;
         li {
@@ -99,10 +100,18 @@
 
       .item {
         text-align: center;
-        padding-right: $space-m;
+        padding-right: $space-s;
 
         &:not(:first-child) {
-          padding-left: $space-m;
+          padding-left: $space-s;
+        }
+
+        @include breakpoint(tablet) {
+          padding-right: $space-m;
+
+          &:not(:first-child) {
+            padding-left: $space-m;
+          }
         }
 
         &:first-child,
@@ -120,8 +129,12 @@
           }
 
           &.itemTime {
-            font-size: $font-l;
+            font-size: $font-m;
             white-space: nowrap;
+
+            @include breakpoint(tablet) {
+              font-size: $font-l;
+            }
           }
         }
       }

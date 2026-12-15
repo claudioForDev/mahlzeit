@@ -55,6 +55,7 @@ select {
 }
 
 button {
+  color: inherit; // iOS shows button text in blue otherwise
   cursor: pointer;
   background: none;
   border: none;
