@@ -12,6 +12,18 @@ import { Pencil, LifeBuoy, LogOut, ChefHat } from 'lucide-react';
 import { useRecipeActions, useRecipeStore } from '../../store/recipeStore';
 import { useFavoriteCount } from '../../store/favoriteStore';
 
+// Shown to everyone, logged in or anonymous
+function HelpMenuItem() {
+  return (
+    <li>
+      <Link to="/profil/hilfe" className={styles.menuItem}>
+        <LifeBuoy size={20} strokeWidth={1.75} />
+        <span>Hilfe & Support</span>
+      </Link>
+    </li>
+  );
+}
+
 export function ProfilePage() {
   const currentUser = useAuthStore((s) => s.currentUser);
   const displayName = useAuthStore((s) => s.displayName);
@@ -43,7 +55,7 @@ export function ProfilePage() {
         <title>Profil | mahlzeit</title>
 
         <h1>Profil</h1>
-        <div className="profile profile--anonymous">
+        <div className={styles.profile}>
           <p>
             <strong>
               Registriere dich, um ein Profil zu haben und deine Favoriten
@@ -51,6 +63,10 @@ export function ProfilePage() {
             </strong>
           </p>
           <AuthForm />
+
+          <ul className={styles.menuList}>
+            <HelpMenuItem />
+          </ul>
         </div>
       </>
     );
@@ -106,12 +122,7 @@ export function ProfilePage() {
               <span>Profil bearbeiten</span>
             </Link>
           </li>
-          <li>
-            <Link to="/profil/hilfe" className={styles.menuItem}>
-              <LifeBuoy size={20} strokeWidth={1.75} />
-              <span>Hilfe & Support</span>
-            </Link>
-          </li>
+          <HelpMenuItem />
           <li>
             <button onClick={logout} className={styles.menuItem}>
               <LogOut size={20} strokeWidth={1.75} />
