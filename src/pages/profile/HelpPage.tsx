@@ -5,17 +5,22 @@ const FAQ = [
   {
     question: 'Muss ich mich registrieren?',
     answer:
-      'Nein. Du kannst alle Rezepte ohne Konto ansehen, Favoriten speichern und Notizen schreiben. Diese werden aber nur auf diesem Gerät gespeichert. Mit einem Konto bleiben sie dauerhaft erhalten und du kannst eigene Rezepte erstellen.',
+      'Nein. Du kannst alle Rezepte ohne Konto ansehen, Favoriten speichern und Notizen schreiben. Diese siehst du aber nur auf diesem Gerät und in diesem Browser. Wenn du dich neu registrierst, bleiben sie erhalten und du kannst auch eigene Rezepte erstellen. Meldest du dich bei einem bestehenden Konto an, werden sie nicht übernommen.',
   },
   {
     question: 'Wie speichere ich ein Rezept als Favorit?',
     answer:
-      'Tippe auf der Rezeptseite auf das Herz-Symbol. Alle gespeicherten Rezepte findest du anschliessend unter «Favoriten» in der Navigation.',
+      'Tippe beim Rezept auf das Herz. Das geht in der Übersicht und auf der Rezeptseite. Alle gespeicherten Rezepte findest du anschliessend unter «Favoriten» in der Navigation.',
   },
   {
     question: 'Wie erstelle ich ein eigenes Rezept?',
     answer:
-      'Melde dich an und wähle in der Navigation «Erstellen». Ein Titel ist Pflicht, alle anderen Angaben wie Bild, Zutaten und Zubereitungsschritte sind freiwillig.',
+      'Melde dich an und wähle in der Navigation «Erstellen». Dein Rezept braucht einen Titel, ein Bild, eine Speiseart und mindestens eine Zutat und einen Zubereitungsschritt. Alles andere ist freiwillig.',
+  },
+  {
+    question: 'Wie bearbeite oder lösche ich mein Rezept?',
+    answer:
+      'Öffne dein Rezept unter «Profil» > «Meine Rezepte» und tippe auf «Bearbeiten». Ganz unten auf der Seite kannst du es auch löschen.',
   },
   {
     question: 'Kann ich die Zutaten für mehr Personen umrechnen?',
@@ -25,7 +30,7 @@ const FAQ = [
   {
     question: 'Wer sieht meine Notizen zu einem Rezept?',
     answer:
-      'Nur du. Notizen sind privat und werden in deinem Konto gespeichert. Andere Nutzerinnen und Nutzer sehen sie nicht.',
+      'Nur du. Deine Notizen sind privat, andere Nutzerinnen und Nutzer sehen sie nicht.',
   },
   {
     question: 'Ich habe mein Passwort vergessen. Was nun?',
@@ -40,7 +45,7 @@ const FAQ = [
   {
     question: 'Kann ich mein Konto löschen?',
     answer:
-      'Ja, unter «Profil bearbeiten» im Bereich «Konto». Zur Bestätigung musst du dein Passwort eingeben. Deine Favoriten und Notizen werden dabei unwiderruflich gelöscht.',
+      'Ja, unter «Profil bearbeiten» im Bereich «Konto». Zur Bestätigung musst du dein Passwort eingeben. Danach kannst du deine Favoriten und Notizen nicht mehr aufrufen. Deine Rezepte werden nicht automatisch mitgelöscht: Sie bleiben für andere sichtbar, aber ohne deinen Namen. Möchtest du das nicht, lösche zuerst deine Rezepte und erst danach dein Konto.',
   },
 ];
 
