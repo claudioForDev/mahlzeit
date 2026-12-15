@@ -2,6 +2,7 @@ import {
   getCountFromServer,
   getDocs,
   limit,
+  orderBy,
   query,
   startAfter,
   where,
@@ -25,9 +26,11 @@ export interface SearchPage {
   total?: number; // number of all matches, only on the first page
 }
 
-// Only == and one array-contains: Firestore combines these with its
-// automatic single-field indexes, so no composite indexes are needed.
-// Without orderBy the results come in document ID order (no sorting wanted).
+// Only == and one array-contains, newest recipes first. Firestore serves
+// each filter with its own composite index (field + createdAt) and merges
+// them, so one index per filter field is enough, see firestore.indexes.json.
+// A new filter field needs a new index there; the emulator doesn't check
+// this, but production rejects the query without it.
 // Recipes without the derived fields (saved before the search module)
 // are only found without any filter.
 function filterConstraints(filter: RecipeFilter, token?: string) {
@@ -44,6 +47,8 @@ function filterConstraints(filter: RecipeFilter, token?: string) {
   return constraints;
 }
 
+const newestFirst = orderBy('createdAt', 'desc');
+
 // One page of recipes matching the filter. Without cursor: the first page,
 // together with the number of all matches.
 export async function searchRecipes(
@@ -57,7 +62,7 @@ export async function searchRecipes(
   // the others are checked here. A page could then be almost empty,
   // so all matches are loaded at once. With one specific word that's few.
   if (words.length > 1) {
-    const snap = await getDocs(query(recipesCol, ...constraints));
+    const snap = await getDocs(query(recipesCol, ...constraints, newestFirst));
     const recipes = snap.docs
       .map(toRecipe)
       .filter((recipe) => matchesWords(recipe.searchTitle, words));
@@ -73,6 +78,7 @@ export async function searchRecipes(
   const pageQuery = query(
     recipesCol,
     ...constraints,
+    newestFirst,
     ...(cursor ? [startAfter(cursor)] : []),
     limit(SEARCH_PAGE_SIZE + 1),
   );
