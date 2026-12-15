@@ -19,6 +19,10 @@ import {
 } from '../../components/recipe/RecipeFilter/RecipeFilter';
 import styles from './RecipesPage.module.scss';
 
+// Show the loading text only if loading takes longer than this. Fast loads
+// would otherwise flash a label nobody has time to read.
+const LOADING_LABEL_DELAY_MS = 500;
+
 const countLabel = (total: number | null) => {
   if (total === null) return 'Rezepte werden geladen …';
   if (total === 0) return 'Keine Rezepte gefunden';
@@ -34,6 +38,19 @@ export function RecipesPage() {
   const loadingMore = useSearchStore((s) => s.loadingMore);
   const error = useSearchStore((s) => s.error);
   const info = useRecipeInfo(); // e.g. after deleting a recipe
+
+  const [showLoadingLabel, setShowLoadingLabel] = useState(false);
+  useEffect(() => {
+    if (!loadingMore) return;
+    const timer = setTimeout(
+      () => setShowLoadingLabel(true),
+      LOADING_LABEL_DELAY_MS,
+    );
+    return () => {
+      clearTimeout(timer);
+      setShowLoadingLabel(false);
+    };
+  }, [loadingMore]);
 
   const [panelOpen, setPanelOpen] = useState(false);
   const panelId = useId();
@@ -138,7 +155,22 @@ export function RecipesPage() {
             onClick={loadMore}
             disabled={loadingMore}
           >
-            {loadingMore ? 'Wird geladen …' : 'Mehr laden'}
+            {/* Both labels share one grid cell, so the button is always as
+                wide as the longer one; the other stays invisible */}
+            <span className={styles.label}>
+              <span
+                className={showLoadingLabel ? styles.hidden : undefined}
+                aria-hidden={showLoadingLabel}
+              >
+                Mehr laden
+              </span>
+              <span
+                className={showLoadingLabel ? undefined : styles.hidden}
+                aria-hidden={!showLoadingLabel}
+              >
+                Wird geladen …
+              </span>
+            </span>
           </button>
         </div>
       )}
