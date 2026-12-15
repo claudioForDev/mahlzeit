@@ -49,6 +49,9 @@
 }
 
 .chip {
+  // Keeps the absolutely positioned input inside the scrolling row,
+  // otherwise it makes the whole page wider
+  position: relative;
   flex-shrink: 0;
   white-space: nowrap;
   padding: 6px 14px;

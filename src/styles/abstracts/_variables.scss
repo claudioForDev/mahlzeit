@@ -29,6 +29,8 @@ $font-s: 1rem;
 $font-m: 1.25rem;
 $font-l: 1.5rem;
 $font-xl: 2rem;
+// Text in input fields: iOS zooms into the page when tapping a field below 16px
+$font-input: max(16px, 1rem);
 
 // Font weights
 $font-light: 400;
