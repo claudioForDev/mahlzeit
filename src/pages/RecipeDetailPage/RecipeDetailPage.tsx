@@ -91,20 +91,9 @@ export function RecipeDetailPage() {
 
         {/* Positions itself in the top right corner of the header */}
         <FavoriteButton recipeId={recipe.id} title={recipe.title} />
-
-        {/* Bar over the bottom of the image: title on the left, categories on the right */}
-        <div className={styles.titleArea}>
-          {diets.length > 0 && (
-            <ul className={styles.tagList}>
-              {diets.map((diet) => (
-                <li key={diet}>{DIET_LABELS[diet]}</li>
-              ))}
-            </ul>
-          )}
-
-          <h1 className={styles.title}>{recipe.title}</h1>
-        </div>
       </header>
+
+      <h1 className={styles.title}>{recipe.title}</h1>
 
       <div className={styles.additionalInfos}>
         <div className={styles.categories}>
@@ -129,6 +118,13 @@ export function RecipeDetailPage() {
             </div>
           ))}
         </div>
+        {diets.length > 0 && (
+          <ul className={styles.tagList}>
+            {diets.map((diet) => (
+              <li key={diet}>{DIET_LABELS[diet]}</li>
+            ))}
+          </ul>
+        )}
         {/* No profile = account deleted: the recipe stays, the author is anonymized */}
         <div className={styles.author}>
           <Avatar photoURL={author?.photoURL ?? null} alt="" size="small" />

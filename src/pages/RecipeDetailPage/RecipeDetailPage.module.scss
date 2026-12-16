@@ -1,12 +1,45 @@
 @use '../../styles/abstracts' as *;
 
 .recipe {
+  // Message above the hero image (e.g. after saving): same space above as
+  // below. Its margin is $space-s, minus the top padding of main.
+  > :global(.form__info):first-child {
+    margin-top: $space-s - $space-l;
+
+    @include breakpoint(desktop) {
+      margin-top: $space-s;
+    }
+  }
+
   .header {
     position: relative;
+    // Room for the back and favorite button if a recipe has no image
+    min-height: $space-l + $space-m;
+    // Full width on mobile and tablet: cancels the side padding of main
+    margin-inline: -$space-m;
+
+    @include breakpoint(tablet) {
+      margin-inline: -$space-l;
+    }
+
+    @include breakpoint(desktop) {
+      margin-inline: 0;
+    }
+
+    // Directly below the site header: cancels the top padding of main.
+    // Not if a message is shown above the image.
+    &:first-child {
+      margin-top: -$space-l;
+
+      @include breakpoint(desktop) {
+        margin-top: 0;
+      }
+    }
 
     .heroImage {
       display: block;
-      aspect-ratio: 1/1;
+      width: 100%;
+      aspect-ratio: 16/9;
       object-fit: cover;
 
       @include breakpoint(tablet) {
@@ -22,45 +55,26 @@
       }
     }
 
-    .titleArea {
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      // Keeps the white title readable on bright images
-      background-color: rgba(3, 3, 3, 0.5);
-      padding: $space-s;
-
-      .tagList {
-        display: flex;
-        flex-wrap: wrap;
-        gap: $space-s;
-        margin: $space-s 0;
-        li {
-          background-color: white;
-          font-weight: $font-bold;
-          font-size: $font-xs;
-          padding: $space-xs $space-s;
-          border: 1px solid $color-secondary;
-          border-radius: $border-radius-default;
-        }
-      }
-
-      .title {
-        margin-bottom: 0;
-        color: white;
-      }
-    }
-
     .backBtn {
       position: absolute;
-      top: $space-s;
-      left: $space-s;
+      top: $space-m;
+      left: $space-m;
     }
+
+    // Favorite button: further from the corner than on the recipe cards
+    > button[aria-pressed] {
+      top: $space-m;
+      right: $space-m;
+    }
+  }
+
+  .title {
+    margin: $space-m 0 0;
   }
 
   // Mobile: categories and author on top, times below (all in one row is too wide).
   // From tablet: one row, categories left, times in the middle, author right.
+  // The diet chips are always centered below the times.
   .additionalInfos {
     @include section-divider;
     display: grid;
@@ -74,6 +88,25 @@
     @include breakpoint(tablet) {
       grid-template-columns: 1fr auto 1fr;
       grid-template-areas: 'categories times author';
+    }
+
+    .tagList {
+      // No named area: the row only exists if the recipe has chips,
+      // otherwise there would be an empty gap
+      grid-column: 1 / -1;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: $space-s;
+
+      li {
+        background-color: white;
+        font-weight: $font-bold;
+        font-size: $font-xs;
+        padding: $space-xs $space-s;
+        border: 1px solid $color-secondary;
+        border-radius: $border-radius-default;
+      }
     }
 
     .categories {
