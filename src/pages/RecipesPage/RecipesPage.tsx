@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useRecipeInfo } from '../../store/recipeStore';
 import { useSearchActions, useSearchStore } from '../../store/searchStore';
 import {
@@ -137,9 +137,15 @@ export function RecipesPage() {
       </p>
 
       {total === 0 && !loading && canReset && (
-        <p className={styles.empty}>
-          Versuch es mit einem anderen Suchbegriff oder weniger Filtern.
-        </p>
+        <div className={styles.empty}>
+          <p>Versuch es mit einem anderen Suchbegriff oder weniger Filtern.</p>
+          <p>
+            {filter.mealType
+              ? 'Hast du ein Rezept für diese Kategorie?'
+              : 'Hast du ein passendes Rezept?'}{' '}
+            <Link to="/erstellen">Füge es hier hinzu.</Link>
+          </p>
+        </div>
       )}
 
       {/* Old results stay visible but faded while a new search is loading */}

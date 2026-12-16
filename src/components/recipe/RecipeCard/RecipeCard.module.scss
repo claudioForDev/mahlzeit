@@ -4,6 +4,7 @@
   position: relative;
   display: flex;
   flex-direction: column;
+  height: 100%; // all cards in a row are as high as the highest one
   overflow: hidden;
   background: white;
   border-radius: $border-radius-default;
