@@ -21,7 +21,19 @@
 }
 
 .empty {
+  display: grid;
+  gap: $space-s;
   margin-top: $space-s;
+
+  a {
+    color: $color-primary;
+    font-weight: $font-bold;
+    text-underline-offset: 3px;
+
+    &:hover {
+      color: $color-primary-hover;
+    }
+  }
 }
 
 // While a new search is loading

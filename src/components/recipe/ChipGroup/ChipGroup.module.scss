@@ -25,15 +25,23 @@
 // One row that scrolls horizontally on small screens and reaches to the
 // screen edges (negative margin = padding of main), like the homepage rows.
 // The vertical padding leaves room for the focus outline.
-// Thin scrollbar stays visible: there are no scroll buttons here, and mouse
-// users in a narrow window need a way to reach the last chips.
+// No scrollbar: on touch screens the row is swiped. With a mouse the chips
+// wrap instead, otherwise the last ones would be hard to reach.
 .scroll {
   display: flex;
   gap: $space-s;
   margin-inline: -$space-m;
   padding: $space-xs $space-m $space-s;
   overflow-x: auto;
-  scrollbar-width: thin;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none; // older Safari
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    flex-wrap: wrap;
+  }
 
   @include breakpoint(tablet) {
     margin-inline: -$space-l;
