@@ -6,13 +6,29 @@
   max-width: 750px;
 }
 
-.field {
+// Divider between the sections, same spacing as the section-divider mixin
+// (more space above the line than below). The space below is the grid gap.
+// Nested in .recipeForm to beat the global `.form fieldset` reset.
+.recipeForm .section {
+  padding-bottom: $space-l;
+  border-bottom: 1px solid $color-border;
+}
+
+// Several fields in one section
+.fields {
   display: grid;
-  gap: 6px;
+  gap: $space-m;
+}
+
+// Nested in .recipeForm to beat the global `.form label` margin,
+// the space between fields comes from the grid gap
+.recipeForm .field {
+  display: grid;
+  margin: 0;
 }
 
 .label {
-  margin-bottom: 6px;
+  margin-bottom: $space-xs; // inputs add another $space-xs on top
   font-size: 0.8rem;
   font-weight: 600;
   letter-spacing: 0.05em;
@@ -21,6 +37,7 @@
 
 .preview {
   width: 100%;
+  margin: $space-xs 0;
   max-height: 300px;
   object-fit: cover;
   border-radius: $border-radius-small;
@@ -41,7 +58,7 @@
   flex-direction: column;
   align-items: center;
   gap: $space-xs;
-  margin: 0;
+  margin: $space-xs 0 0;
   font-size: $font-s;
   text-transform: none;
   padding: $space-l $space-m;
@@ -89,12 +106,30 @@
   gap: $space-s;
   align-items: center;
 
+  // A single row has no buttons: no empty column on the right
+  &:not(:has(.actions)) {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  // Name and amount are stacked, so more space shows which ones belong together
+  &:not(:last-child) {
+    margin-bottom: $space-s;
+  }
+
   .ingredientName {
     grid-column: 1 / -1;
   }
 
   @include breakpoint(tablet) {
     grid-template-columns: 1fr 6rem 6rem auto;
+
+    &:not(:has(.actions)) {
+      grid-template-columns: 1fr 6rem 6rem;
+    }
+
+    &:not(:last-child) {
+      margin-bottom: 0;
+    }
 
     .ingredientName {
       grid-column: auto;
@@ -105,6 +140,10 @@
 // Ingredient group: the title row only shows when there are several groups
 .group {
   margin-bottom: $space-m;
+
+  + .group {
+    margin-top: $space-l;
+  }
 }
 
 .groupHeader {
@@ -131,6 +170,11 @@
   grid-template-columns: auto 1fr auto;
   gap: $space-s;
   align-items: start;
+
+  // A single step has no buttons: no empty column on the right
+  &:not(:has(.actions)) {
+    grid-template-columns: auto 1fr;
+  }
 }
 
 .stepNumber {
@@ -149,11 +193,16 @@
 .remove {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: $space-xs;
   border: none;
   background: none;
   color: $color-primary;
   font-weight: 600;
+}
+
+// Aligned with the fields above
+.add {
+  padding: $space-xs 0;
 }
 
 // Move up/down and remove, grouped in one grid cell

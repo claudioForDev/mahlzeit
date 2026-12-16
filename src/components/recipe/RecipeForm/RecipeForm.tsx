@@ -287,34 +287,49 @@ export function RecipeForm({
       className={`form ${styles.recipeForm}`}
       noValidate
     >
-      <label className={styles.field}>
-        <span className={styles.label}>Titel *</span>
-        <input
-          type="text"
-          value={form.title}
-          onChange={(e) => update('title', e.target.value)}
-          placeholder="Name des Rezepts"
-          required
-        />
-      </label>
+      <div className={`${styles.section} ${styles.fields}`}>
+        <label className={styles.field}>
+          <span className={styles.label}>Titel *</span>
+          <input
+            type="text"
+            value={form.title}
+            onChange={(e) => update('title', e.target.value)}
+            placeholder="Name des Rezepts"
+            required
+          />
+        </label>
 
-      <label className={styles.field}>
-        <span className={styles.label}>Beschreibung</span>
-        <textarea
-          value={form.description}
-          onChange={(e) => update('description', e.target.value)}
-          placeholder="Kurze Beschreibung des Gerichts …"
-          rows={3}
-        />
-      </label>
+        <label className={styles.field}>
+          <span className={styles.label}>Beschreibung</span>
+          <textarea
+            value={form.description}
+            onChange={(e) => update('description', e.target.value)}
+            placeholder="Kurze Beschreibung des Gerichts …"
+            rows={3}
+          />
+        </label>
 
-      <div className={styles.field}>
-        <span className={styles.label}>Bild *</span>
-        {displayUrl ? (
-          <>
-            <img src={displayUrl} alt="Vorschau" className={styles.preview} />
-            <label className={`btn btn--link ${styles.changeImage}`}>
-              Bild ändern
+        <div className={styles.field}>
+          <span className={styles.label}>Bild *</span>
+          {displayUrl ? (
+            <>
+              <img src={displayUrl} alt="Vorschau" className={styles.preview} />
+              <label className={`btn btn--link ${styles.changeImage}`}>
+                Bild ändern
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handleImageChange}
+                  className="visually-hidden"
+                />
+              </label>
+            </>
+          ) : (
+            // The whole box is the label, so clicking anywhere opens the file picker
+            <label className={styles.dropzone}>
+              <ImagePlus size={32} strokeWidth={1.5} aria-hidden="true" />
+              <span className={styles.dropzoneText}>Bild hinzufügen</span>
+              <span className={styles.dropzoneHint}>JPG, PNG oder WebP</span>
               <input
                 type="file"
                 accept="image/*"
@@ -322,24 +337,11 @@ export function RecipeForm({
                 className="visually-hidden"
               />
             </label>
-          </>
-        ) : (
-          // The whole box is the label, so clicking anywhere opens the file picker
-          <label className={styles.dropzone}>
-            <ImagePlus size={32} strokeWidth={1.5} aria-hidden="true" />
-            <span className={styles.dropzoneText}>Bild hinzufügen</span>
-            <span className={styles.dropzoneHint}>JPG, PNG oder WebP</span>
-            <input
-              type="file"
-              accept="image/*"
-              onChange={handleImageChange}
-              className="visually-hidden"
-            />
-          </label>
-        )}
+          )}
+        </div>
       </div>
 
-      <div className={styles.numbers}>
+      <div className={`${styles.section} ${styles.numbers}`}>
         <label className={styles.field}>
           <span className={styles.label}>Zubereitung (Min.)</span>
           <input
@@ -374,34 +376,36 @@ export function RecipeForm({
         </label>
       </div>
 
-      <ChipGroup
-        legend="Speiseart"
-        name="mealTypes"
-        type="checkbox"
-        options={MEAL_TYPE_LABELS}
-        isSelected={(value) => form.mealTypes.includes(value)}
-        onToggle={toggleMealType}
-      />
+      <div className={`${styles.section} ${styles.fields}`}>
+        <ChipGroup
+          legend="Speiseart"
+          name="mealTypes"
+          type="checkbox"
+          options={MEAL_TYPE_LABELS}
+          isSelected={(value) => form.mealTypes.includes(value)}
+          onToggle={toggleMealType}
+        />
 
-      <ChipGroup
-        legend="Jahreszeit"
-        name="seasons"
-        type="checkbox"
-        options={SEASON_LABELS}
-        isSelected={(value) => form.seasons.includes(value)}
-        onToggle={toggleSeason}
-      />
+        <ChipGroup
+          legend="Jahreszeit"
+          name="seasons"
+          type="checkbox"
+          options={SEASON_LABELS}
+          isSelected={(value) => form.seasons.includes(value)}
+          onToggle={toggleSeason}
+        />
 
-      <ChipGroup
-        legend="Ernährungsform"
-        name="diets"
-        type="checkbox"
-        options={DIET_LABELS}
-        isSelected={(value) => form.diets[value] === true}
-        onToggle={toggleDiet}
-      />
+        <ChipGroup
+          legend="Ernährungsform"
+          name="diets"
+          type="checkbox"
+          options={DIET_LABELS}
+          isSelected={(value) => form.diets[value] === true}
+          onToggle={toggleDiet}
+        />
+      </div>
 
-      <fieldset>
+      <fieldset className={styles.section}>
         <legend className={styles.label}>Benötigtes Zubehör</legend>
         <ul className={styles.rows}>
           {form.equipment.map((item, index) => (
@@ -476,7 +480,7 @@ export function RecipeForm({
         </button>
       </fieldset>
 
-      <fieldset>
+      <fieldset className={styles.section}>
         <legend className={styles.label}>Zutaten</legend>
         {form.ingredientGroups.map((group, groupIndex) => {
           const moreGroups = form.ingredientGroups.length > 1;
