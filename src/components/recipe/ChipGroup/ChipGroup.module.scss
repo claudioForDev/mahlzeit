@@ -20,6 +20,11 @@
   display: flex;
   flex-wrap: wrap;
   gap: $space-s;
+
+  // Nested to beat the global `.form label` margin, the gap is enough
+  .chip {
+    margin: 0;
+  }
 }
 
 // One row that scrolls horizontally on small screens and reaches to the
