@@ -27,7 +27,8 @@
       bottom: 0;
       left: 0;
       right: 0;
-      box-shadow: -50px -50px 200px inset rgba(3, 3, 3, 0.136);
+      // Keeps the white title readable on bright images
+      background-color: rgba(3, 3, 3, 0.5);
       padding: $space-s;
 
       .tagList {
