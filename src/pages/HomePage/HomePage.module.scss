@@ -25,7 +25,7 @@
   border-top: 1px solid $color-border;
 }
 
-// Title on the left, link to more on the right; the link wraps below on narrow screens
+// Title on the left, link to more on the right (from tablet up)
 .sectionHeader {
   display: flex;
   flex-wrap: wrap;
@@ -49,6 +49,24 @@
 
   &:hover {
     color: $color-primary-hover;
+  }
+}
+
+// Link next to the title: from tablet up
+.moreLinkHeader {
+  display: none;
+
+  @include breakpoint(tablet) {
+    display: inline-flex;
+  }
+}
+
+// Link below the recipes: mobile only
+.moreLinkBelow {
+  margin-top: $space-s;
+
+  @include breakpoint(tablet) {
+    display: none;
   }
 }
 
