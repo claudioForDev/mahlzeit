@@ -24,14 +24,22 @@ export function HomeSection({
 
   if (recipes.length === 0) return null;
 
+  // Rendered twice: next to the title from tablet up, below the recipes on
+  // mobile. CSS shows only one of them (display: none also hides the other
+  // from screen readers and the tab order), so the reading order always
+  // matches what is on screen.
+  const moreLink = (position: string) => (
+    <Link to={linkTo} className={`${styles.moreLink} ${position}`}>
+      {linkLabel}
+      <ChevronRight size={16} aria-hidden="true" />
+    </Link>
+  );
+
   return (
     <section className={styles.section}>
       <div className={styles.sectionHeader}>
         <h2>{title}</h2>
-        <Link to={linkTo} className={styles.moreLink}>
-          {linkLabel}
-          <ChevronRight size={16} aria-hidden="true" />
-        </Link>
+        {moreLink(styles.moreLinkHeader)}
       </div>
 
       <div className={styles.slider}>
@@ -69,6 +77,8 @@ export function HomeSection({
           </button>
         )}
       </div>
+
+      {moreLink(styles.moreLinkBelow)}
     </section>
   );
 }
