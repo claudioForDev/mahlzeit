@@ -17,9 +17,10 @@ $breakpoints: (
   }
 }
 
-// Section divider on bottom
+// Section divider on bottom.
+// More space above the line than below, so the next title clearly starts a new section
 @mixin section-divider {
-  padding-bottom: $space-m;
+  padding-bottom: $space-l;
   margin: $space-m 0;
   border-bottom: 1px solid $color-border;
 }
