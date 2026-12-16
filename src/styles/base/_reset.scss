@@ -22,8 +22,16 @@ body {
 body {
   -webkit-font-smoothing: antialiased;
   line-height: 1.5;
-  background-color: $color-paper;
+  // White like the header: mobile browsers color the status bar with it
+  // (Safari ignores theme-color since iOS 26). The page color is on #root.
+  background-color: white;
   color: $color-text;
+}
+
+#root {
+  min-height: 100vh; // fallback for browsers without dvh
+  min-height: 100dvh;
+  background-color: $color-paper;
 }
 
 main {
