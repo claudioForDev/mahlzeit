@@ -99,7 +99,6 @@
   border-radius: 50%;
   background: $color-primary;
   color: white;
-  box-shadow: $box-shadow-default;
   cursor: pointer;
   transition: background-color $transition-default;
 
@@ -129,6 +128,5 @@
 
   h2 {
     margin-bottom: 0;
-    font-size: $font-l;
   }
 }
